@@ -184,32 +184,56 @@ def parse_outline(path: Path) -> list[dict[str, object] | None]:
 
         if text.startswith(("# Slide ", "## Slide ")):
             title = text.split("—", maxsplit=1)[-1].strip()
+            current_section = None
 
             current_slide = {
                 "title": title,
                 "bullets": [],
                 "images": [],
                 "highlights": [],
+                "speaker_cues": [],
                 "source_dir": path.parent,
             }
             slides.append(current_slide)
 
 
-        elif text.startswith("- ") and current_slide is not None:
-            bullet = text[2:]
-            current_slide["bullets"].append(bullet)
 
-            if current_section == "Presentation Highlights":
-                current_slide["highlights"].append(bullet)
+        elif text.startswith("- ") and current_slide is not None:
+
+            bullet = text[2:]
+
+            if current_section == "Speaker Cues":
+
+                if not current_slide["speaker_cues"]:
+                    raise ValueError("Speaker cue requires a heading")
+
+                current_slide["speaker_cues"][-1][1].append(bullet)
+
+
+            else:
+
+                current_slide["bullets"].append(bullet)
+
+                if current_section == "Presentation Highlights":
+                    current_slide["highlights"].append(bullet)
 
         elif text.startswith("### ") and current_slide is not None:
+
             current_section = text[4:].strip()
 
-        elif (
-                text.startswith("![")
-                and "](" in text
-                and text.endswith(")")
-                and current_slide is not None
+        elif (text.startswith("#### ")
+              and current_slide is not None
+              and current_section == "Speaker Cues"
+        ):
+
+            heading = text[5:].strip()
+
+            current_slide["speaker_cues"].append((heading, []))
+
+        elif (text.startswith("![")
+              and "](" in text
+              and text.endswith(")")
+              and current_slide is not None
         ):
             alt, image_path = text[2:-1].split("](", maxsplit=1)
 
@@ -428,7 +452,12 @@ def build_slides(
 
         # Use the specialized layout for the model comparison slide.
         if item["title"].strip().lower() == "model comparison and findings":
-            add_speaker_notes(slide, item.get("bullets", []))
+            add_speaker_notes(
+                slide,
+                item.get("bullets", []),
+                item.get("highlights", []),
+                item.get("speaker_cues"),
+            )
             build_model_comparison_slide(
                 slide,
                 item.get("highlights", []) or item.get("bullets", []),
@@ -439,7 +468,12 @@ def build_slides(
         images = item.get("images", [])
 
         # Preserve the complete outline in PowerPoint speaker notes.
-        add_speaker_notes(slide, bullets)
+        add_speaker_notes(
+            slide,
+            bullets,
+            item.get("highlights", []),
+            item.get("speaker_cues"),
+        )
 
         # Prefer explicitly selected presentation highlights.
         # Fall back to the first four bullets for older outlines.
@@ -479,16 +513,70 @@ def build_slides(
             add_bullets(slide, visible_bullets)
 
 
-def add_speaker_notes(slide, bullet_points: list[str]) -> None:
-    """Preserve all original bullet points in PowerPoint speaker notes.
+def add_speaker_notes(
+        slide,
+        bullet_points: list[str],
+        highlights: list[str] | None = None,
+        speaker_cues: list[tuple[str, list[str]]] | None = None,
+) -> None:
+    """Add spaced speaking cues while preserving complete original notes.
 
     Args:
         slide: PowerPoint slide receiving the notes.
-        bullet_points: Complete bullet list from the Markdown outline.
+        bullet_points: Original outline details to preserve.
+        highlights: Fallback speaking cues for older outlines.
+        speaker_cues: Dedicated heading and reminder groups.
     """
     notes_frame = slide.notes_slide.notes_text_frame
+    notes_frame.clear()
 
-    notes_frame.text = "\n".join(bullet_points)
+    def add_paragraph(text: str, *, bold: bool = False) -> None:
+        """Append a separate paragraph to the speaker notes."""
+        paragraph = notes_frame.add_paragraph()
+        paragraph.text = text
+
+        if bold:
+            for run in paragraph.runs:
+                run.font.bold = True
+
+    if speaker_cues is not None:
+        grouped = speaker_cues
+    else:
+        grouped = []
+
+        for highlight in highlights or []:
+            if ":" in highlight:
+                heading, reminder = highlight.split(":", 1)
+                heading = heading.strip()
+                reminder = reminder.strip()
+            else:
+                heading = "KEY POINT"
+                reminder = highlight.strip()
+
+            if not reminder:
+                continue
+
+            if grouped and grouped[-1][0] == heading:
+                grouped[-1][1].append(reminder)
+            else:
+                grouped.append((heading, [reminder]))
+
+    for heading, reminders in grouped:
+        add_paragraph(heading, bold=True)
+        add_paragraph("")
+
+        for reminder in reminders:
+            add_paragraph(f"- {reminder}")
+
+        add_paragraph("")
+
+    if grouped:
+        add_paragraph("FULL ORIGINAL NOTES", bold=True)
+        add_paragraph("")
+
+    for point in bullet_points:
+        add_paragraph(point)
+        add_paragraph("")
 
 
 def main() -> None:
