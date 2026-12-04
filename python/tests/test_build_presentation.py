@@ -408,3 +408,184 @@ def test_model_comparison_uses_visual_cards():
     assert "LOF" in visible_text
     assert "Flag counts (not accuracy)" in visible_text
     assert "KEY TAKEAWAY" in visible_text
+
+
+def test_speaker_notes_have_grouped_cues_and_original_details():
+    """Show spaced speaking cues above the full original notes."""
+    from build_presentation import build_slides, create_presentation
+
+    presentation = create_presentation()
+
+    build_slides(
+        presentation,
+        [{
+            "title": "Machine Learning",
+            "bullets": [
+                "Isolation Forest finds unusual combinations.",
+                "Contamination controls the anomaly threshold.",
+                "LOF compares neighbouring observations.",
+                "The original technical explanation is preserved.",
+            ],
+            "highlights": [
+                "ISOLATION FOREST: Finds unusual parking patterns.",
+                "CONTAMINATION - 10%: Sets the flagging threshold.",
+                "CONTAMINATION - 10%: Not an accuracy measurement.",
+                "LOF: Compares nearby parking patterns.",
+            ],
+            "images": [],
+        }],
+    )
+
+    slide = presentation.slides[0]
+    paragraphs = [
+        p.text
+        for p in slide.notes_slide.notes_text_frame.paragraphs
+    ]
+
+    assert "ISOLATION FOREST" in paragraphs
+    assert "- Finds unusual parking patterns." in paragraphs
+
+    assert "CONTAMINATION - 10%" in paragraphs
+    assert "- Sets the flagging threshold." in paragraphs
+    assert "- Not an accuracy measurement." in paragraphs
+
+    assert "LOF" in paragraphs
+    assert "- Compares nearby parking patterns." in paragraphs
+
+    assert "" in paragraphs  # Spacing between sections
+
+    original_text = "\n".join(paragraphs)
+    assert "FULL ORIGINAL NOTES" in original_text
+    assert "The original technical explanation is preserved." in original_text
+
+
+def test_speaker_cues_use_headings_and_preserve_original_notes():
+    """Use dedicated speaking cues with clear paragraph spacing."""
+    from build_presentation import build_slides, create_presentation
+
+    presentation = create_presentation()
+
+    build_slides(
+        presentation,
+        [{
+            "title": "Machine Learning",
+            "bullets": [
+                "Original explanation about Isolation Forest.",
+                "Original explanation about LOF.",
+            ],
+            "highlights": [
+                "Visible presentation point.",
+            ],
+            "speaker_cues": [
+                ("ISOLATION FOREST", [
+                    "Finds unusual parking patterns.",
+                ]),
+                ("CONTAMINATION - 10%", [
+                    "Sets the flagging threshold.",
+                    "Not an accuracy measurement.",
+                ]),
+                ("LOF", [
+                    "Compares nearby parking patterns.",
+                ]),
+            ],
+            "images": [],
+        }],
+    )
+
+    notes = [
+        paragraph.text
+        for paragraph in presentation.slides[
+            0
+        ].notes_slide.notes_text_frame.paragraphs
+    ]
+
+    assert "ISOLATION FOREST" in notes
+    assert "- Finds unusual parking patterns." in notes
+    assert "CONTAMINATION - 10%" in notes
+    assert "- Sets the flagging threshold." in notes
+    assert "- Not an accuracy measurement." in notes
+    assert "LOF" in notes
+
+    assert notes.index("ISOLATION FOREST") < notes.index(
+        "FULL ORIGINAL NOTES"
+    )
+
+    assert notes.index("FULL ORIGINAL NOTES") < notes.index(
+        "Original explanation about Isolation Forest."
+    )
+
+    assert notes.count("") >= 3
+
+    assert "KEY POINT" not in notes
+
+
+def test_parse_outline_reads_grouped_speaker_cues(tmp_path):
+    """Read speaker cue headings and bullets from Markdown."""
+    from build_presentation import parse_outline
+
+    outline = tmp_path / "outline.md"
+    outline.write_text(
+        "## Slide 6 — Machine Learning\n"
+        "### Presentation Highlights\n"
+        "- Isolation Forest and LOF\n"
+        "\n"
+        "### Speaker Cues\n"
+        "#### ISOLATION FOREST\n"
+        "- Finds unusual parking patterns.\n"
+        "#### CONTAMINATION - 10%\n"
+        "- Sets the flagging threshold.\n"
+        "- Not an accuracy measurement.\n"
+        "#### LOF\n"
+        "- Compares nearby parking patterns.\n"
+        "\n"
+        "### Supporting Details\n"
+        "- Original explanation must be preserved.\n",
+        encoding="utf-8",
+    )
+
+    slides = parse_outline(outline)
+
+    assert slides[0]["speaker_cues"] == [
+        ("ISOLATION FOREST", [
+            "Finds unusual parking patterns.",
+        ]),
+        ("CONTAMINATION - 10%", [
+            "Sets the flagging threshold.",
+            "Not an accuracy measurement.",
+        ]),
+        ("LOF", [
+            "Compares nearby parking patterns.",
+        ]),
+    ]
+
+    assert "Original explanation must be preserved." in (
+        slides[0]["bullets"]
+    )
+
+
+def test_parse_outline_resets_section_between_slides(tmp_path):
+    """Speaker cue sections must not carry over to another slide."""
+    from build_presentation import parse_outline
+
+    outline = tmp_path / "outline.md"
+    outline.write_text(
+        "## Slide 1 — First Slide\n"
+        "### Speaker Cues\n"
+        "#### FIRST CLUE\n"
+        "- Remember the parking mystery.\n"
+        "\n"
+        "## Slide 2 — Second Slide\n"
+        "- A normal bullet on the next slide.\n",
+        encoding="utf-8",
+    )
+
+    slides = parse_outline(outline)
+
+    assert len(slides) == 2
+    assert slides[0]["speaker_cues"] == [
+        ("FIRST CLUE", ["Remember the parking mystery."])
+    ]
+    assert slides[1]["speaker_cues"] == []
+    assert slides[1]["bullets"] == [
+        "A normal bullet on the next slide."
+    ]
