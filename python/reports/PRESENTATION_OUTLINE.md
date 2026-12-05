@@ -26,6 +26,16 @@ Can unsupervised machine learning identify unusual repeat-parking observations c
 - Approximately 10 days of initial real-world observations.
 - Separately generated synthetic data for software testing and demonstrations.
 
+### Quick Speaking Cues
+
+#### 1. TROUBLE AT OUR CLINIC!
+- Only 38 spaces. Patients complain that they often can't find parking!
+
+#### 2. THE PARKING MYSTERY BEGINS!
+- Start the investigation: Are all these cars here for appointments?
+
+#### 3. THE CHIEF CALLS FOR HELP!
+- Let's send our staff detectives to investigate!
 
 ### Speaker Cues
 
@@ -73,6 +83,16 @@ Can unsupervised machine learning identify unusual repeat-parking observations c
 
 - Python analyzes observation patterns, not confirmed violations.
 
+### Quick Speaking Cues
+
+#### 1. THE CHIEF SENDS OUT THE DETECTIVES!
+- Staff walk around our parking lot looking for clues.
+
+#### 2. THE DETECTIVES WRITE EVERYTHING DOWN!
+- They collecct Licence plates, dates, and times into our digital notebook.
+
+#### 3. BUT THERE'S A MISSING CLUE!
+- But we don't know when cars leave. Can we still solve the question?
 
 ### Speaker Cues
 
@@ -118,6 +138,21 @@ Can unsupervised machine learning identify unusual repeat-parking observations c
 ### Important Limitation
 - Synthetic records are used for testing and demonstrations only.
 - Repeated observations do not prove unauthorized parking.
+
+### Quick Speaking Cues
+
+#### 1. THE DETECTIVES RUN OUT OF CLUES!
+- We only have about 10 days of real observations.
+- It is not enough to solve the mystery.
+
+#### 2. THE CHIEF HAS AN IDEA!
+- Therefore, let's create a pretend parking lot to practise!
+
+#### 3. OUR PRACTICE CASE BEGINS!
+- We generate imaginary cars and inspection records.
+
+#### 4. TIME TO ORGANIZE THE EVIDENCE!
+- Before inspection these records we first must organize them!
 
 ### Speaker Cues
 
@@ -173,6 +208,22 @@ These features provide consistent inputs for the rule-based and machine-learning
 - Models need consistent numerical inputs.
 - Missing observations do not prove that a vehicle was absent.
 
+### Quick Speaking Cues
+
+#### 1. OUR DETECTIVES FIND A MESS!
+- While organizing the records, we realize formating of the records was inconsistent.
+- duplicate enteries
+
+#### 2. THE CHIEF ORDERS A CLEANUP!
+- Therefore we needed to fix messy records and handle duplicates.
+
+#### 3. BUILD A DETECTIVE NOTEBOOK!
+- In order to employ 3 different detectives
+- we needed to standarized our observations into numerical features.
+
+#### 4. LET'S COUNT OUR CLUES!
+- Now we can answer: How often did each car appear?
+
 ### Speaker Cues
 
 #### OUR PILE OF CLUES
@@ -218,6 +269,17 @@ These features provide consistent inputs for the rule-based and machine-learning
 - Two observations do not prove continuous parking.
 - Suspicious does not mean a confirmed violation.
 - Historical Violator status requires verification of a previously issued ticket.
+
+### Quick Speaking Cues
+
+#### 1. CAR B APPEARS AGAIN!
+- Let us assume our staff spot Car B in the morning and afternoon.
+
+#### 2. THE FIRST DETECTIVE RAISES AN ALARM!
+- Two sightings trigger our simple review rule.
+
+#### 3. BUT THE MYSTERY ISN'T SOLVED!
+- But did Car B stay or leave and return? We need help!
 
 ### Speaker Cues
 
@@ -274,6 +336,24 @@ These features provide consistent inputs for the rule-based and machine-learning
 - Isolation Forest flagged 32; LOF was not scored.
 - Neither method establishes offender-detection accuracy.
 - All review signals require human interpretation and verification.
+
+### Quick Speaking Cues
+
+#### 1. THE CHIEF CALLS FOR HELP!
+- Our first detective needs 2 specialists.
+
+#### 2. A DIFFERENT KIND OF SCHOOL
+- Since we have no confirmed offenders; they learn from patterns.
+
+#### 3. MEET DETECTIVE FOREST
+- Forest searches for clues that stand out.
+
+#### 4. MEET DETECTIVE NEIGHBOUR (LOF - Local Outlier Factor)
+- Neighbour compares clues with nearby clues.
+
+#### 5. THEIR FIRST ASSIGNMENT!
+- Both investigate our fictional parking records.
+
 ### Speaker Cues
 
 #### WELCOME TO DETECTIVE SCHOOL!
@@ -348,6 +428,24 @@ Isolation Forest can help prioritize unusual observation patterns for human revi
 
 However, synthetic-data results cannot establish real-world effectiveness or justify automatic ticketing or towing.
 
+### Quick Speaking Cues
+
+#### 1. THE DETECTIVES RETURN!
+- All three examined our practice parking records.
+
+#### 2. THE FIRST DETECTIVE REPORTS
+- 1st detective uses the simple rule
+- found 133 clues.
+
+#### 3. FOREST SHARES ITS FINDINGS
+- 2nd detective Isolation Forest found 32 unusual records.
+
+#### 4. BUT SOMETHING IS WRONG!
+- 3rd detective Neighbour couldn't give us reliable scores.
+
+#### 5. THE CHIEF ASKS WHY
+- What stopped Neighbour from finishing its case?
+
 ### Speaker Cues
 
 #### THE DETECTIVES RETURN
@@ -378,11 +476,222 @@ However, synthetic-data results cannot establish real-world effectiveness or jus
 - More clues don't mean better detective work.
 - We need verified cases to judge accuracy.
 
-#### ONE FINAL QUESTION
-- What happens if a detective wrongly suspects a patient?
-- That's our final chapter.
+#### AN UNFINISHED CASE
+- Detective Neighbour could not finish its investigation.
+- Too many clues looked exactly alike.
+- Let's find out what went wrong!
 
-## Slide 8 — Conclusions, Limitations and Future Work
+## Slide 8 — Detective Neighbour's Unfinished Case: LOF
+
+### Presentation Highlights
+
+- We gave Detective Neighbour more fictional parking records.
+- After 10 days, the largest identical group contained 91 records.
+- After 30 days, the largest identical group contained 108 records.
+- LOF remained unscored because both exceeded its 20-neighbour safeguard.
+
+### Realistic Simulation Comparison
+
+Both simulations used:
+- A 38-space customer-only parking lot.
+- Weekday patrols, excluding November 11, 2026.
+- An assumed occupancy rate of 94%.
+- Random seed 120.
+- The same synthetic inspection probabilities.
+
+| Measurement | 10 Days | 30 Days |
+|---|---:|---:|
+| Eligible patrol days | 7 | 20 |
+| Inspections | 13 | 38 |
+| Vehicle sightings | 462 | 1,358 |
+| Vehicle-day observations | 328 | 935 |
+| Unique feature patterns | 56 | 168 |
+| Largest identical group | 91 | 108 |
+| LOF scored observations | 0 | 0 |
+
+### Technical Explanation
+
+- LOF compares the local density of observations with nearby observations.
+- Our implementation uses a neighbourhood of up to 20 records.
+- A safeguard prevents scoring when identical feature groups overwhelm that neighbourhood.
+- The 30-day dataset contains 168 unique patterns among 935 vehicle-day observations.
+- One group contains 108 identical six-feature records.
+- Removing constant or redundant features did not resolve the duplicate-neighbourhood problem.
+- Increasing the observation period alone did not resolve LOF scoring.
+
+### Important Limitations
+
+- LOF was not scored; this does not mean zero anomalies.
+- The safeguard is an implementation choice, not a universal limitation of LOF.
+- The data is fictional, not independently verified parking activity.
+- Increasing data volume does not guarantee useful feature variation.
+- No violation-detection accuracy can be inferred.
+
+### Quick Speaking Cues
+
+#### 1. NEIGHBOUR RETURNS CONFUSED!
+- Too many parking clues look exactly alike!
+
+#### 2. THE CHIEF INVESTIGATES
+- One group contains 91 identical clues.
+
+#### 3. LET'S COLLECT MORE EVIDENCE!
+- After 30 days, that group grows to 108.
+
+#### 4. THE DETECTIVE ADMITS DEFEAT
+- Our safeguard stops LOF from scoring.
+
+#### 5. ANOTHER DETECTIVE HAS NEWS!
+- Forest noticed something strange on complaint days!
+
+### Speaker Cues
+
+#### DETECTIVE NEIGHBOUR HAS A PROBLEM!
+- Remember Detective Neighbour?
+- It compares clues with nearby clues.
+- But too many clues look exactly the same!
+
+#### EVERYONE LOOKS ALIKE!
+- Our detective normally uses 20 neighbours.
+- But one group had 91 identical records.
+- How can it tell them apart?
+
+#### LET'S GIVE IT MORE CLUES!
+- We tried a longer, 30-day investigation.
+- The identical group grew to 108.
+- More clues didn't solve the problem!
+
+#### THE DETECTIVE SCHOOL RULE
+- Don't pretend to know what you don't know.
+- Our safeguard stopped unreliable scoring.
+- Not scored does not mean no anomalies.
+
+#### WHAT DID WE LEARN?
+- More data isn't always better data.
+- We need clues that distinguish different patterns.
+- We should investigate better features.
+
+#### ANOTHER MYSTERY APPEARS!
+- Detective Forest did finish its investigation.
+- But it behaved strangely on complaint days.
+- Let's see what happened!
+
+## Slide 9 — Detective Forest's Unexpected Discovery
+
+
+### Presentation Highlights
+
+- Our 30-day simulation contained 935 vehicle-day records.
+- Original model: 54 of 127 complaint-day records flagged (42.5%).
+- Three-feature model: 38 of 127 flagged (29.9%).
+- Inspection schedules can influence anomaly flags; neither model proves a violation.
+
+### Investigation Setup
+
+The 30-day weekday-only synthetic dataset contained:
+
+- 20 eligible patrol days.
+- 38 completed inspections.
+- 1,358 vehicle sightings.
+- 935 vehicle-day observations.
+- Two days with complaint-triggered inspections.
+
+Two Isolation Forest configurations were compared:
+
+1. Original model using all six numerical features.
+2. Experimental model using three numerical features:
+   - same_day_distinct_checks
+   - distinct_days_30d
+   - observed_fraction_day
+
+Both configurations used:
+- contamination = 0.10
+- n_estimators = 100
+- random_state = 42
+
+The models were fitted separately on the same fictional records.
+
+### Experimental Results
+
+| Measurement | Six Features | Three Features |
+|---|---:|---:|
+| Ordinary-day records | 808 | 808 |
+| Ordinary-day flags | 40 | 51 |
+| Ordinary-day flag rate | 5.0% | 6.3% |
+| Complaint-day records | 127 | 127 |
+| Complaint-day flags | 54 | 38 |
+| Complaint-day flag rate | 42.5% | 29.9% |
+| Total flagged observations | 94 | 89 |
+
+The two configurations disagreed on 35 individual classifications.
+
+### Key Findings
+
+- Complaint days received a disproportionately high number of anomaly flags.
+- Removing three features reduced, but did not eliminate, this concentration.
+- Inspection frequency and timing may influence which observations appear unusual.
+- Changing the feature representation changes individual predictions.
+- Similar total flag counts do not guarantee similar classifications.
+
+### Important Limitations
+
+- Only two simulated complaint days occurred.
+- The results demonstrate associations, not causation.
+- Both models used synthetic records without verified offender labels.
+- The reduced model has not been shown to be more accurate or fair.
+- The original six-feature model remains unchanged.
+
+
+### Quick Speaking Cues
+
+#### 1. FOREST RETURNS WITH A SURPRISE!
+- It found far more clues on complaint days.
+
+#### 2. THE CHIEF GROWS SUSPICIOUS
+- Are the cars unusual, or are our inspections?
+
+#### 3. A NEW ASSIGNMENT
+- The chief gives Forest three clues instead of six.
+
+#### 4. FOREST RETURNS AGAIN
+- Fewer flags! Point to 42.5% and 29.9%.
+
+#### 5. THE MYSTERY CONTINUES
+- Different clues, different answers. But who's right?
+
+### Speaker Cues
+
+#### DETECTIVE FOREST RETURNS!
+- Detective Forest finished its investigation.
+- But something strange happened!
+- It flagged many more records on complaint days.
+
+#### WAS IT REALLY THE CARS?
+- Complaint days sometimes have extra inspections.
+- More inspections create more chances to see a car.
+- Maybe our detective noticed the inspection schedule!
+
+#### THE CHIEF DETECTIVE HAS AN IDEA!
+- Let's give Forest fewer kinds of clues.
+- We tried three features instead of six.
+- Then we ran the investigation again!
+
+#### WHAT HAPPENED?
+- Originally, 54 complaint-day records were flagged.
+- With three features, only 38 were flagged.
+- But the unusual pattern didn't disappear.
+
+#### DID WE SOLVE THE MYSTERY?
+- Not yet!
+- Changing the clues changed the answers.
+- We still don't know which detective is more accurate.
+
+#### BACK TO OUR BUSY CLINIC
+- We started because patients couldn't find parking.
+- We must avoid blaming legitimate visitors.
+- The chief detective must make the final decision!
+
+## Slide 10 — Conclusions, Limitations and Future Work
 
 ### Presentation Highlights
 
@@ -421,6 +730,18 @@ However, synthetic-data results cannot establish real-world effectiveness or jus
 ### Final Takeaway
 
 ParkingPatrol can help prioritize parking observations for human review, but it cannot independently determine whether a vehicle violated parking rules.
+
+### Quick Speaking Cues
+
+#### 1. THE CHIEF MAKES A DECISION
+- No detective can prove a violation from these clues.
+
+#### 2. REMEMBER OUR MYSTERIOUS CAR B?
+- Maybe the driver is a patient. We must check.
+
+#### 3. THE CASE'S FINAL LESSON
+- Protect patient parking without blaming innocent visitors.
+
 ### Speaker Cues
 
 #### BACK AT OUR BUSY CLINIC
@@ -443,16 +764,21 @@ ParkingPatrol can help prioritize parking observations for human review, but it 
 - Our goal is to protect spaces for legitimate visitors.
 - The program could help staff decide what to investigate.
 
+#### WHAT DID WE LEARN?
+- Detective Neighbour could not reliably score the repetitive clues.
+- Detective Forest was sensitive to how clues were collected.
+- Neither detective proved any parking violations.
+
 #### WHAT HAPPENS NEXT?
-- We need more real observations.
-- We need verified examples to evaluate accuracy.
-- We must check that our methods work fairly.
+- We need more varied and independently verified observations.
+- Future detectives could study different patterns.
+- Every new method must be tested before we trust it.
 
 #### THE MORAL OF OUR STORY
 - A good detective finds clues.
 - A great detective checks the truth.
-- And our goal is to help patients, not blame innocent drivers!
-
+- Our goal is to help patients, not blame innocent drivers!
+-
 ### S20 Student-Approved Interpretation (November 24, 2026)
 
 - Rule-based detection depends on inspection opportunities and observed vehicle patterns.

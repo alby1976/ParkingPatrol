@@ -179,6 +179,7 @@ def parse_outline(path: Path) -> list[dict[str, object] | None]:
     current_slide: dict[str, Any] | None = None
     current_section = None
 
+
     for line in path.read_text(encoding="utf-8").splitlines():
         text = line.strip()
 
@@ -192,6 +193,7 @@ def parse_outline(path: Path) -> list[dict[str, object] | None]:
                 "images": [],
                 "highlights": [],
                 "speaker_cues": [],
+                "quick_cues": [],
                 "source_dir": path.parent,
             }
             slides.append(current_slide)
@@ -209,6 +211,27 @@ def parse_outline(path: Path) -> list[dict[str, object] | None]:
 
                 current_slide["speaker_cues"][-1][1].append(bullet)
 
+            elif current_section == "Quick Speaking Cues":
+
+                if not current_slide["quick_cues"]:
+                    raise ValueError(
+
+                        "Quick speaking cue requires a heading"
+
+                    )
+
+                heading, reminders = current_slide["quick_cues"][-1]
+
+                if len(reminders) >= 2:
+                    raise ValueError(
+
+                        "Each quick speaking cue allows a maximum "
+
+                        "of two reminders"
+
+                    )
+
+                reminders.append(bullet)
 
             else:
 
@@ -221,14 +244,23 @@ def parse_outline(path: Path) -> list[dict[str, object] | None]:
 
             current_section = text[4:].strip()
 
-        elif (text.startswith("#### ")
-              and current_slide is not None
-              and current_section == "Speaker Cues"
+
+
+        elif (
+                text.startswith("#### ")
+                and current_slide is not None
+                and current_section in ("Speaker Cues", "Quick Speaking Cues")
         ):
 
             heading = text[5:].strip()
 
-            current_slide["speaker_cues"].append((heading, []))
+            if current_section == "Speaker Cues":
+
+                current_slide["speaker_cues"].append((heading, []))
+
+            else:
+
+                current_slide["quick_cues"].append((heading, []))
 
         elif (text.startswith("![")
               and "](" in text
@@ -457,6 +489,7 @@ def build_slides(
                 item.get("bullets", []),
                 item.get("highlights", []),
                 item.get("speaker_cues"),
+                item.get("quick_cues"),
             )
             build_model_comparison_slide(
                 slide,
@@ -470,9 +503,10 @@ def build_slides(
         # Preserve the complete outline in PowerPoint speaker notes.
         add_speaker_notes(
             slide,
-            bullets,
+            item.get("bullets", []),
             item.get("highlights", []),
             item.get("speaker_cues"),
+            item.get("quick_cues"),
         )
 
         # Prefer explicitly selected presentation highlights.
@@ -518,6 +552,7 @@ def add_speaker_notes(
         bullet_points: list[str],
         highlights: list[str] | None = None,
         speaker_cues: list[tuple[str, list[str]]] | None = None,
+        quick_cues: list[tuple[str, str]] | None = None,
 ) -> None:
     """Add spaced speaking cues while preserving complete original notes.
 
@@ -539,6 +574,26 @@ def add_speaker_notes(
             for run in paragraph.runs:
                 run.font.bold = True
 
+
+    # Compact narration cues appear first in Presenter View.
+    if quick_cues:
+        add_paragraph("QUICK SPEAKING CUES", bold=True)
+
+        for heading, reminders in quick_cues:
+            add_paragraph(heading, bold=True)
+
+            # Accept both old single reminders and new reminder lists.
+            if isinstance(reminders, str):
+                reminders = [reminders]
+
+            for reminder in reminders:
+                add_paragraph(f"- {reminder}")
+
+            add_paragraph("")
+
+        add_paragraph("")
+        add_paragraph("DETAILED STORY NOTES", bold=True)
+        add_paragraph("")
     if speaker_cues is not None:
         grouped = speaker_cues
     else:
