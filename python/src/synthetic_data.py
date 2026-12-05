@@ -69,6 +69,8 @@ class SyntheticConfig:
     incomplete_probability: float = 0.0
     seed: int = 120
     start_date: date = date(2026, 11, 1)
+    patrol_weekdays_only: bool = False
+    excluded_dates: tuple[date, ...] = ()
 
     def __post_init__(self) -> None:
         if not isinstance(self.days, int) or isinstance(self.days, bool) or self.days < 1:
@@ -114,6 +116,12 @@ def generate_synthetic_data(config: SyntheticConfig = SyntheticConfig()) -> Synt
     sight_rows: list[dict] = []
     for day_index in range(config.days):
         current = config.start_date + timedelta(days=day_index)
+        # No patrols on excluded weekdays or specified holidays.
+        if config.patrol_weekdays_only and current.weekday() >= 5:
+            continue
+
+        if current in config.excluded_dates:
+            continue
         # First inspection always takes place.
         round_times = [(generate_morning_time(rng), "routine")]
 
@@ -237,6 +245,18 @@ def main() -> None:
     """Export fictional CSVs to an ignored, local-only generated folder."""
     parser = argparse.ArgumentParser(description="Generate synthetic parking observations")
     parser.add_argument("--days", type=int, default=10)
+    parser.add_argument(
+        "--weekdays-only",
+        action="store_true",
+        help="Generate inspections on Monday through Friday only",
+    )
+    parser.add_argument(
+        "--exclude-date",
+        action="append",
+        type=date.fromisoformat,
+        default=[],
+        help="Exclude a date in YYYY-MM-DD format; may be repeated",
+    )
     parser.add_argument("--seed", type=int, default=120)
     parser.add_argument("--one-check-probability", type=float, default=0.25)
     parser.add_argument(
@@ -260,6 +280,8 @@ def main() -> None:
     args = parser.parse_args()
     data = generate_synthetic_data(SyntheticConfig(
         days=args.days,
+        patrol_weekdays_only=args.weekdays_only,
+        excluded_dates=tuple(args.exclude_date),
         seed=args.seed,
         one_check_probability=args.one_check_probability,
         third_check_probability=args.third_check_probability,

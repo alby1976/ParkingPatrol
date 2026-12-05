@@ -539,3 +539,26 @@ def test_cli_supports_complaint_probability(tmp_path, monkeypatch):
 
     assert "complaint_at" in checks.columns
     assert checks["complaint_at"].notna().sum() == 2
+
+
+def test_november_patrols_skip_weekends_and_alberta_stat_holidays():
+    """Simulate patrols only on eligible clinic operating days."""
+    from datetime import date
+
+    from synthetic_data import SyntheticConfig, generate_synthetic_data
+
+    config = SyntheticConfig(
+        days=30,
+        start_date=date(2026, 11, 1),
+        patrol_weekdays_only=True,
+        excluded_dates=(date(2026, 11, 11),),
+        seed=120,
+    )
+
+    result = generate_synthetic_data(config)
+    dates = result.checks["check_at"].dt.date
+
+    assert len(set(dates)) == 20
+    assert all(day.weekday() < 5 for day in dates)
+    assert date(2026, 11, 11) not in set(dates)
+    assert len(result.checks) >= 20

@@ -589,3 +589,264 @@ def test_parse_outline_resets_section_between_slides(tmp_path):
     assert slides[1]["bullets"] == [
         "A normal bullet on the next slide."
     ]
+
+
+def test_real_outline_builds_ten_slides_with_new_detective_chapters():
+    """Verify the approved ten-slide outline and its key results."""
+    from build_presentation import build_slides, create_presentation
+
+    outline_path = REPORTS_DIR / "PRESENTATION_OUTLINE.md"
+    slides = parse_outline(outline_path)
+
+    assert len(slides) == 10
+
+    assert slides[7]["title"] == (
+        "Detective Neighbour's Unfinished Case: LOF"
+    )
+    assert slides[8]["title"] == (
+        "Detective Forest's Unexpected Discovery"
+    )
+    assert slides[9]["title"] == (
+        "Conclusions, Limitations and Future Work"
+    )
+
+    presentation = create_presentation()
+    build_slides(presentation, slides)
+
+    assert len(presentation.slides) == 10
+
+    for index in (7, 8):
+        slide = presentation.slides[index]
+
+        visible_text = "\n".join(
+            shape.text
+            for shape in slide.shapes
+            if shape.has_text_frame
+        )
+
+        notes = slide.notes_slide.notes_text_frame.text
+
+        assert "FULL ORIGINAL NOTES" in notes
+        assert "KEY POINT" not in notes
+        assert "####" not in notes
+        assert visible_text.strip()
+
+    lof_text = "\n".join(
+        shape.text
+        for shape in presentation.slides[7].shapes
+        if shape.has_text_frame
+    )
+    assert "91" in lof_text
+    assert "108" in lof_text
+
+    forest_text = "\n".join(
+        shape.text
+        for shape in presentation.slides[8].shapes
+        if shape.has_text_frame
+    )
+    assert "42.5%" in forest_text
+    assert "29.9%" in forest_text
+
+
+def test_quick_speaking_cues_appear_before_original_notes():
+    """Place three compact story cues first without losing detailed notes."""
+    from build_presentation import build_slides, create_presentation
+
+    presentation = create_presentation()
+
+    build_slides(
+        presentation,
+        [{
+            "title": "Conclusions, Limitations and Future Work",
+            "highlights": ["Human verification is required."],
+            "quick_cues": [
+                ("THE DETECTIVES RETURN",
+                 "They found clues, not proven violations."),
+                ("REMEMBER CAR B?",
+                 "Maybe it's a patient. A human must investigate."),
+                ("OUR FINAL LESSON",
+                 "Protect parking without blaming innocent visitors."),
+            ],
+            "speaker_cues": [
+                ("BACK AT OUR BUSY CLINIC", [
+                    "Our detectives have finished their investigation.",
+                ]),
+            ],
+            "bullets": [
+                "Original detailed technical explanation must survive.",
+            ],
+            "images": [],
+        }],
+    )
+
+    paragraphs = [
+        p.text
+        for p in presentation.slides[0]
+        .notes_slide.notes_text_frame.paragraphs
+    ]
+
+    text = "\n".join(paragraphs)
+
+    assert "QUICK SPEAKING CUES" in paragraphs
+
+    for heading in (
+        "THE DETECTIVES RETURN",
+        "REMEMBER CAR B?",
+        "OUR FINAL LESSON",
+    ):
+        assert heading in paragraphs
+
+    assert paragraphs.index("QUICK SPEAKING CUES") < (
+        paragraphs.index("BACK AT OUR BUSY CLINIC")
+    )
+
+    assert "BACK AT OUR BUSY CLINIC" in text
+    assert "FULL ORIGINAL NOTES" in text
+    assert "Original detailed technical explanation must survive." in text
+
+
+def test_parse_outline_reads_quick_speaking_cues(tmp_path):
+    """Read compact speaking cues without losing detailed story notes."""
+    from build_presentation import parse_outline
+
+    outline = tmp_path / "outline.md"
+    outline.write_text(
+        "## Slide 9 — Detective Forest\n"
+        "### Quick Speaking Cues\n"
+        "#### THE SURPRISE\n"
+        "- Complaint days had more anomaly flags.\n"
+        "#### THE EXPERIMENT\n"
+        "- Compare six features with three.\n"
+        "### Speaker Cues\n"
+        "#### THE FULL STORY\n"
+        "- Our detective investigated the clues.\n"
+        "### Technical Details\n"
+        "- Original technical findings are preserved.\n",
+        encoding="utf-8",
+    )
+
+    slides = parse_outline(outline)
+    slide = slides[0]
+
+    assert slide["quick_cues"] == [
+        (
+            "THE SURPRISE",
+            ["Complaint days had more anomaly flags."],
+        ),
+        (
+            "THE EXPERIMENT",
+            ["Compare six features with three."],
+        ),
+    ]
+
+    assert slide["speaker_cues"] == [
+        ("THE FULL STORY", [
+            "Our detective investigated the clues.",
+        ]),
+    ]
+
+    assert "Original technical findings are preserved." in (
+        slide["bullets"]
+    )
+
+    assert "Complaint days had more anomaly flags." not in (
+        slide["bullets"]
+    )
+
+
+def test_quick_speaking_cue_accepts_two_reminders(tmp_path):
+    """Allow up to two reminders per quick speaking cue."""
+    from build_presentation import parse_outline
+
+    outline = tmp_path / "two_reminders.md"
+    outline.write_text(
+        "## Slide 1 — Detective Story\n"
+        "### Quick Speaking Cues\n"
+        "#### THE CHIEF INVESTIGATES\n"
+        "- The detective finds unusual clues.\n"
+        "- The chief asks what caused them.\n"
+        "#### THE NEXT CHAPTER\n"
+        "- Time to investigate further.\n",
+        encoding="utf-8",
+    )
+
+    slides = parse_outline(outline)
+
+    assert slides[0]["quick_cues"] == [
+        (
+            "THE CHIEF INVESTIGATES",
+            [
+                "The detective finds unusual clues.",
+                "The chief asks what caused them.",
+            ],
+        ),
+        (
+            "THE NEXT CHAPTER",
+            ["Time to investigate further."],
+        ),
+    ]
+
+
+def test_quick_speaking_cue_rejects_three_reminders(tmp_path):
+    """Reject more than two reminders beneath a quick cue."""
+    import pytest
+    from build_presentation import parse_outline
+
+    outline = tmp_path / "three_reminders.md"
+    outline.write_text(
+        "## Slide 1 — Detective Story\n"
+        "### Quick Speaking Cues\n"
+        "#### THE CHIEF INVESTIGATES\n"
+        "- First reminder.\n"
+        "- Second reminder.\n"
+        "- Third reminder.\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="maximum of two reminders",
+    ):
+        parse_outline(outline)
+
+
+def test_powerpoint_displays_two_quick_reminders():
+    """Display both quick reminders and preserve original story notes."""
+    from build_presentation import build_slides, create_presentation
+
+    presentation = create_presentation()
+
+    build_slides(presentation, [{
+        "title": "Detective Story",
+        "highlights": ["The investigation continues."],
+        "quick_cues": [
+            ("THE CHIEF INVESTIGATES", [
+                "The detective finds unusual clues.",
+                "The chief asks what caused them.",
+            ]),
+        ],
+        "speaker_cues": [
+            ("THE FULL STORY", [
+                "The detectives investigate the mystery.",
+            ]),
+        ],
+        "bullets": [
+            "Original technical explanation must survive.",
+        ],
+        "images": [],
+    }])
+
+    notes = [
+        p.text
+        for p in presentation.slides[0]
+        .notes_slide.notes_text_frame.paragraphs
+    ]
+
+    first = notes.index("- The detective finds unusual clues.")
+    second = notes.index("- The chief asks what caused them.")
+    detailed = notes.index("DETAILED STORY NOTES")
+    original = notes.index("FULL ORIGINAL NOTES")
+
+    assert first < second < detailed < original
+    assert "THE FULL STORY" in notes
+    assert "Original technical explanation must survive." in notes
