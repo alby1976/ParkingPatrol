@@ -13,7 +13,29 @@ Support a learner-led University of Calgary DATA120 mini capstone analyzing repe
 1. Read [ACADEMIC_INTEGRITY_AND_COURSE_POLICIES.md](docs/policies/ACADEMIC_INTEGRITY_AND_COURSE_POLICIES.md), [AI_USE_LOG.md](docs/ai/AI_USE_LOG.md), and [CITATIONS_COPYRIGHT_PRIVACY_CHECKLIST.md](docs/policies/CITATIONS_COPYRIGHT_PRIVACY_CHECKLIST.md) before suggesting assessment-related changes.
 2. **Do not assume that AI-generated assignment work is permitted.** The course permits GAI only within each assignment's instructor-defined rules. Request/verify those rules before providing submission-ready AI-produced answers or interpretations. Planning, explanation, learning scaffolds, and code review must remain within permitted boundaries.
 3. The student owns research choices, analysis, calculations, interpretation, and conclusions. Teach and explain; do not substitute GAI-generated judgment for the student's own work.
-4. **Mandatory approval gate:** for each material AI-assisted task, record a Pending reading entry using `python python/log_ai_use.py add --tool "Tool (model if known)" --activity "Brief factual contribution"`, or update [AI_USE_LOG.md](docs/ai/AI_USE_LOG.md) directly if no execution tool is available. Show the work. **STOP** and wait for the student's explicit confirmation that they have read it; then record `read --id ENTRY_ID` with the actual confirmation time. **STOP** again until the student explicitly accepts or requests changes. Record `accept --id ENTRY_ID` only after acceptance; reject/revise otherwise. Run `check` before any next substantive step. Do not infer consent from silence or the AI's own assessment. See [AI_REVIEW_GATE_GUIDE.md](docs/ai/AI_REVIEW_GATE_GUIDE.md) and [AI_LOGGING_GUIDE.md](docs/ai/AI_LOGGING_GUIDE.md). This does not replace formal course AI citation/disclosure.
+4. **Mandatory sprint-level AI review and acceptance gate:**
+   - Consolidate routine AI-assisted coding, testing, debugging,
+     documentation and learning guidance within an approved sprint.
+   - Maintain an accurate record of AI contributions and actual
+     RED/GREEN/REFACTOR test results throughout development.
+   - Routine work within the approved sprint may proceed without
+     separate acceptance gates for every individual TDD phase.
+   - Significant changes to scope, architecture, research methodology,
+     academic permissions, privacy or security require separate
+     explicit approval before proceeding.
+   - Before committing, pushing or submitting AI-assisted sprint
+     material, register its consolidated contribution using
+     log_ai_use.py.
+   - Present the material to the student. STOP for explicit reading
+     confirmation, followed by explicit acceptance.
+   - Run the acceptance check before committing or pushing.
+   - Rejected or revised material requires renewed review.
+   - Complete the consolidated review before starting another sprint.
+     Do not defer unresolved AI contributions to future sprints.
+   - Never infer human acceptance or fabricate verification evidence.
+   - Student acceptance does not establish instructor permission,
+     scientific validity or independent authorship.
+   - Formal academic AI citations and disclosure remain mandatory.
 5. Cite permitted AI usage and third-party datasets, code, methods, references, visual assets, and reused personal work following assignment instructions (APA recommended in supplied policy). Check each citation against real sources. Never invent references.
 6. Do not upload classmates' assignments or peer work to an AI system without explicit consent. Ask instructor if assignment-specific GAI permissions are unclear.
 
@@ -70,7 +92,14 @@ Use [Guided Sprint Sessions](docs/planning/GUIDED_SPRINT_SESSIONS.md), [ChatGPT 
 
 - Keep changes confined to `python/` unless the student explicitly authorizes broader integration.
 - Do not modify or deploy `apps-script/` as part of routine DATA120 development.
-- Before committing AI-assisted work, ensure a truthful pending entry exists in the log. Commit the pending entry alongside the proposed change when appropriate, but **do not begin another substantive step** until explicit read and acceptance confirmations are recorded. Revisions and fixes to logging mechanics are allowed. AI involvement is not universally detectable: this rule applies to cooperating assistants. Avoid duplicate entries for the same task.
+- Follow the mandatory sprint-level AI review and acceptance gate defined
+  in the Academic integrity section of this document.
+  Consolidate routine AI assistance within the approved sprint.
+  Before committing, pushing or submitting AI-assisted work, ensure
+  all relevant AI contributions have been explicitly read and accepted
+  by the student, and verify that log_ai_use.py check reports CLEAR.
+  Do not commit material awaiting acceptance.
+  Avoid duplicate log entries and preserve all historical review records.
 - Prefer small, reviewable commits with clear messages; do not overwrite work.
 - For all changes under `python/`, draft commit messages using the repository-wide [`.gitmessage.txt`](../.gitmessage.txt), with [COMMIT_TEMPLATE.txt](COMMIT_TEMPLATE.txt) retained as a legacy reference, and follow the [Git commit guide](docs/guides/GIT_COMMIT_GUIDE.md). Inspect the actual staged diff; report test results truthfully; specify AI assistance accurately; never fabricate test results, user approval, or course compliance. Show the student the proposed message and changes for review before committing. The template is not a substitute for formal course AI citation/disclosure.
 - Keep project documentation and the [DATA_DICTIONARY.md](docs/planning/DATA_DICTIONARY.md) updated when fields or assumptions change.
@@ -102,7 +131,7 @@ Applicable University of Calgary course and assignment requirements take precede
 
 For planned DATA120 work, find the existing issue in the [issue/session index](docs/planning/GITHUB_ISSUE_WORKFLOW.md) before starting; search open and closed issues before creating another. Include the actual session ID(s), planned date(s), and `Refs #N` in partial/review-pending commits. Use `Closes #N` only when the whole issue's acceptance criteria, relevant checks and explicit student read/accept gate are satisfied. Closing keywords in commits close issues when the commit reaches the default branch (`main`); they do not enforce student review. Do not close a grouped issue after just one session. Use one reference per affected issue; never invent issue numbers or approval. Unplanned work should reuse a relevant issue or explain `N/A`. Preserve Sundays off and all DATA120 deadlines, privacy, TDD and course-permission requirements.
 
-Issue creation is planning, not implementation evidence. Keep task-level AI review entries separate from grouped issue completion. Use the workflow issue for workflow-only commits rather than closing future implementation issues.
+Issue creation is planning, not implementation evidence. Keep sprint-level AI review entries separate from grouped issue completion. Use the workflow issue for workflow-only commits rather than closing future implementation issues.
 
 ## Mandatory agent-side issue linking for every commit
 

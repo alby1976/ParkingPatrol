@@ -30,5 +30,5 @@ Use `Refs #N` for partial work or pending review. Use `Closes #N` only for full 
 - Dec 4: freeze analysis, models, figures and presentation version. Dec 8: present. Dec 11: submit by the instructor's required time (verify time; none is invented here).
 - Python 3.13; RED/GREEN/REFACTOR evidence for every new behavior/fix, synthetic fixtures and fake readers. Documentation-only work reports tests as not run.
 - Public issues, commit messages, screenshots and logs contain no real plates, private observations, credentials or sensitive submission receipts.
-- Instructor-specific AI permission remains unconfirmed in the AI log. Student owns interpretations/conclusions. Record material AI help and stop for explicit read then acceptance before the next substantive task.
+- Instructor-specific AI permission remains unconfirmed in the AI log. Student owns interpretations/conclusions. Record material AI help and stop for explicit read then acceptance before committing, pushing or submitting AI-assisted sprint material.
 - Real and synthetic evidence remain separate; anomalies and repeated sightings do not prove violations. No automated enforcement or production Apps Script changes.

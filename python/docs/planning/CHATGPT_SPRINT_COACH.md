@@ -6,7 +6,7 @@ This is an interactive workflow. ChatGPT helps when you open the conversation; i
 
 Paste into ChatGPT:
 
-> Guide me through DATA120 Sprint **SXX** in `alby1976/ParkingPatrol`. First read `python/AGENTS.md`, `python/docs/planning/GUIDED_SPRINT_SESSIONS.md`, and `python/docs/planning/SPRINT_PROGRESS.md` on GitHub. Check for pending AI approval gates. Give me **one simple action at a time**, tell me where to click or what command to run, and wait for my actual result. Use Python 3.13 and RED → GREEN → REFACTOR for code changes. Do not invent test outcomes. Use only invented IDs for public tests. Help me document progress, tests, Git commits and material AI assistance. Stop for separate reading confirmation and acceptance before any next substantive step.
+> Guide me through DATA120 Sprint **SXX** in `alby1976/ParkingPatrol`. First read `python/AGENTS.md`, `python/docs/planning/GUIDED_SPRINT_SESSIONS.md`, and `python/docs/planning/SPRINT_PROGRESS.md` on GitHub. Check for pending AI approval gates. Give me **one simple action at a time**, tell me where to click or what command to run, and wait for my actual result. Use Python 3.13 and RED → GREEN → REFACTOR for code changes. Do not invent test outcomes. Use only invented IDs for public tests. Help me document progress, tests, Git commits and material AI assistance. Stop for separate reading confirmation and acceptance before committing, pushing or submitting AI-assisted sprint material.
 
 Replace SXX with the chosen session ID. Do not assume a sprint is finished just because its calendar date has passed.
 

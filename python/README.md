@@ -157,7 +157,7 @@ Synthetic 45/90-day examples support software testing and exploratory demonstrat
 
 ## Guided sprints with ChatGPT
 
-Start with the [31-session calendar](docs/planning/GUIDED_SPRINT_SESSIONS.md), use the [ChatGPT coaching instructions](docs/planning/CHATGPT_SPRINT_COACH.md), and update the [sprint progress tracker](docs/planning/SPRINT_PROGRESS.md) with actual outcomes. Sundays are always free. ChatGPT should walk through one action at a time, use TDD, log AI assistance, and obtain explicit reading and acceptance before the next substantive step.
+Start with the [31-session calendar](docs/planning/GUIDED_SPRINT_SESSIONS.md), use the [ChatGPT coaching instructions](docs/planning/CHATGPT_SPRINT_COACH.md), and update the [sprint progress tracker](docs/planning/SPRINT_PROGRESS.md) with actual outcomes. Sundays are always free. ChatGPT should walk through one action at a time, use TDD, log AI assistance, and obtain explicit reading and acceptance before committing, pushing or submitting AI-assisted sprint material.
 
 ## Planned learning order
 

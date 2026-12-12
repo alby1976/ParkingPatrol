@@ -95,7 +95,7 @@ Apply [TDD_GUIDE.md](../guides/TDD_GUIDE.md) to all new Python functionality and
 2. **RED:** write and run a `pytest` test that demonstrably fails for the correct reason.
 3. **GREEN:** add the minimum implementation, rerun focused/related tests.
 4. **REFACTOR:** improve low coupling/high cohesion and rerun the full suite.
-5. Record real test commands/results, disclose material AI assistance, and await student reading and acceptance before the next substantive step.
+5. Record real test commands/results, disclose material AI assistance, and await student reading and acceptance before committing, pushing or submitting AI-assisted sprint material.
 
 Prioritize cleaning edge cases, field mapping, a fake Sheets reader, feature computation, leakage prevention, baseline and anomaly-model behavior. The existing cleaning module predates this TDD policy and must not be claimed as test-first. No tests were run merely by adding this policy.
 

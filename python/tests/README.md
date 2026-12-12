@@ -26,7 +26,7 @@ For future changes, use **test-driven development: RED → GREEN → REFACTOR**.
 2. Run it and confirm it fails for the intended reason (**RED**).
 3. Implement the smallest working solution and rerun (**GREEN**).
 4. Refactor, run focused and full tests, and record actual results (**REFACTOR**).
-5. Log AI assistance and obtain student reading/acceptance before the next substantive step.
+5. Log AI assistance and obtain student reading/acceptance before committing, pushing or submitting AI-assisted sprint material.
 
 The existing cleaning tests were drafted alongside an implementation, not demonstrably test-first. Do not claim past TDD evidence. This document update has not run tests.
 

@@ -1,6 +1,6 @@
 # DATA120 AI Review and Acceptance Gate
 
-For each AI-assisted DATA120 task, record the contribution in `AI_USE_LOG.md` and stop for two explicit student decisions: **I have read it**, followed by **I accept it** (or **I request changes**). Neither silence nor an assistant's judgment counts as confirmation. The log must record the date and time of both confirmations. Only acceptance unlocks the next substantive task.
+For each approved AI-assisted DATA120 sprint, record the contribution in `AI_USE_LOG.md` and stop for two explicit student decisions: **I have read it**, followed by **I accept it** (or **I request changes**). Neither silence nor an assistant's judgment counts as confirmation. The log must record the date and time of both confirmations. Only explicit acceptance permits committing, pushing or submitting the reviewed material.
 
 ## Local commands
 

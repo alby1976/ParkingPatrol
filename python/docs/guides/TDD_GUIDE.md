@@ -7,7 +7,7 @@
 1. **RED — Write the test first.** Express one observable behavior in a tiny synthetic `pytest` test. Run it and verify it fails *for the intended missing behavior*, not an import error or a broken test.
 2. **GREEN — Implement just enough.** Add the smallest Python code to make the new test pass. Run the focused test and existing related tests.
 3. **REFACTOR — Improve the design.** Remove duplication, improve names, retain low coupling and high cohesion. Run the tests again; verify they still pass.
-4. **REVIEW — Record evidence.** Capture commands run, results (pass/fail), limitations and meaningful AI assistance in the commit description and AI-use log. Present material for reading and acceptance before the next substantive step.
+4. **REVIEW — Record evidence.** Capture commands run, results (pass/fail), limitations and meaningful AI assistance in the commit description and AI-use log. Present material for reading and acceptance before committing, pushing or submitting AI-assisted sprint material.
 
 ```text
 Requirement / acceptance criterion
