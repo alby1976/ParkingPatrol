@@ -16,7 +16,10 @@ Typical Usage:
 """
 
 import pandas as pd
-from sklearn.ensemble import BaggingClassifier
+from sklearn.ensemble import (
+    BaggingClassifier,
+    RandomForestClassifier,
+)
 from sklearn.tree import DecisionTreeClassifier
 
 from src.pseudo_labelling import validate_training_labels
@@ -106,6 +109,50 @@ def fit_bagging_classifier(
         ),
         n_estimators=n_estimators,
         bootstrap=True,
+        random_state=random_state,
+    )
+
+    model.fit(X_train, y_train)
+
+    return model
+
+
+def fit_random_forest(
+        X_train: pd.DataFrame,
+        y_train: pd.Series,
+        *,
+        n_estimators: int = 100,
+        random_state: int = 42,
+) -> RandomForestClassifier:
+    """Train a Random Forest using binary pseudo-labels.
+
+    Uses bootstrap sampling and random feature selection
+    at each split to promote diversity among decision trees.
+
+    Args:
+        X_train: Historical numerical training features.
+        y_train: Corresponding binary pseudo-labels.
+        n_estimators: Number of decision trees.
+        random_state: Seed for reproducible model training.
+
+    Returns:
+        A fitted Random Forest classifier.
+
+    Raises:
+        ValueError: If training labels contain insufficient
+            samples or invalid classes, or model configuration
+            or training data is invalid.
+
+    Note:
+        Pseudo-labels represent anomaly model predictions,
+        not independently verified parking violations.
+    """
+    validate_training_data(X_train, y_train)
+
+    model: RandomForestClassifier = RandomForestClassifier(
+        n_estimators=n_estimators,
+        bootstrap=True,
+        max_features="sqrt",
         random_state=random_state,
     )
 

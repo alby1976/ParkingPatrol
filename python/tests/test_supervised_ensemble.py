@@ -14,7 +14,10 @@ Typical Usage:
 """
 import pandas as pd
 import pytest
-from sklearn.ensemble import BaggingClassifier
+from sklearn.ensemble import (
+    BaggingClassifier,
+    RandomForestClassifier,
+)
 from sklearn.tree import DecisionTreeClassifier
 
 from src.pseudo_labelling import (
@@ -25,6 +28,7 @@ from src.pseudo_labelling import (
 from src.supervised_ensemble import (
     fit_decision_tree,
     fit_bagging_classifier,
+    fit_random_forest,
 )
 
 
@@ -72,7 +76,11 @@ def test_fit_bagging_classifier():
 
 @pytest.mark.parametrize(
     "trainer",
-    [fit_decision_tree, fit_bagging_classifier],
+    [
+        fit_decision_tree,
+        fit_bagging_classifier,
+        fit_random_forest,
+    ],
 )
 def test_reject_misaligned_training_data(trainer):
     """Verify that misaligned training indexes are rejected.
@@ -98,7 +106,11 @@ def test_reject_misaligned_training_data(trainer):
 
 @pytest.mark.parametrize(
     "trainer",
-    [fit_decision_tree, fit_bagging_classifier],
+    [
+        fit_decision_tree,
+        fit_bagging_classifier,
+        fit_random_forest,
+    ],
 )
 def test_model_reproducibility(trainer):
     """Verify reproducible predictions with a fixed random seed.
@@ -127,7 +139,11 @@ def test_model_reproducibility(trainer):
 
 @pytest.mark.parametrize(
     "trainer",
-    [fit_decision_tree, fit_bagging_classifier],
+    [
+        fit_decision_tree,
+        fit_bagging_classifier,
+        fit_random_forest,
+    ],
 )
 def test_train_with_teacher_pseudo_labels(trainer):
     """Verify supervised training with teacher-generated labels.
@@ -173,3 +189,35 @@ def test_train_with_teacher_pseudo_labels(trainer):
     assert X_train.index.equals(y_train.index)
     assert X_test.index.equals(y_test.index)
     assert teacher.named_steps["standardscaler"].n_samples_seen_ == 20
+
+
+def test_fit_random_forest():
+    """Verify that Random Forest learns binary pseudo-labels."""
+
+    X_train = pd.DataFrame({
+        "distinct_days_30d": list(range(1, 21)),
+        "same_day_distinct_checks": [1, 2] * 10,
+        "area_completed_checks_day": [2] * 20,
+        "observed_fraction_day": [0.5, 1.0] * 10,
+    })
+
+    y_train = pd.Series([0] * 18 + [1] * 2)
+
+    model = fit_random_forest(
+        X_train,
+        y_train,
+        n_estimators=100,
+        random_state=42,
+    )
+
+    assert isinstance(model, RandomForestClassifier)
+    assert len(model.estimators_) == 100
+    assert set(model.classes_) == {0, 1}
+    assert model.bootstrap is True
+    assert model.max_features == "sqrt"
+    assert model.n_features_in_ == 4
+
+    assert all(
+        tree.max_features_ == 2
+        for tree in model.estimators_
+    )
