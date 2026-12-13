@@ -14,8 +14,9 @@ Typical Usage:
     Convert Isolation Forest predictions into binary labels
     for experimental supervised learning.
 """
+import numpy as np
 import pandas as pd
-
+from pandas import Series, Timestamp
 from sklearn.ensemble import IsolationForest
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -165,20 +166,32 @@ def split_chronologically(
         Training and testing DataFrames. Training observations
         precede the cutoff, while testing observations occur
         on or after the cutoff.
+
+    Raises:
+        ValueError: If observation dates are missing, cannot
+            be parsed as valid dates, or either the training
+            or testing partition is empty.
     """
-    days = pd.to_datetime(frame["day"])
+    days: Series[Timestamp] = pd.to_datetime(frame["day"])
+    if days.isna().any():
+        raise ValueError("Observation dates must not be missing")
     cutoff_date = pd.Timestamp(cutoff)
 
     train: pd.DataFrame = frame.loc[days < cutoff_date].copy()
     test: pd.DataFrame = frame.loc[days >= cutoff_date].copy()
 
+    if train.empty or test.empty:
+        raise ValueError(
+            "Training and testing partitions must not be empty"
+        )
     return train, test
 
+
 def fit_isolation_teacher(
-    X_train: pd.DataFrame,
-    *,
-    contamination: float = 0.10,
-    random_state: int = 42,
+        X_train: pd.DataFrame,
+        *,
+        contamination: float = 0.10,
+        random_state: int = 42,
 ) -> Pipeline:
     """Fit an Isolation Forest teacher on training features.
 
@@ -192,7 +205,15 @@ def fit_isolation_teacher(
 
     Returns:
         A fitted preprocessing and Isolation Forest pipeline.
+
+    Raises:
+        ValueError: If training features contain missing
+            or infinite numerical values.
     """
+    if not np.isfinite(X_train.to_numpy()).all():
+        raise ValueError(
+            "Training features must contain finite values"
+        )
     teacher: Pipeline = make_pipeline(
         StandardScaler(),
         IsolationForest(
