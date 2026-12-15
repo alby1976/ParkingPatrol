@@ -14,6 +14,7 @@ Typical Usage:
 """
 import pandas as pd
 import pytest
+from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import (
     BaggingClassifier,
     RandomForestClassifier,
@@ -29,6 +30,7 @@ from src.supervised_ensemble import (
     fit_decision_tree,
     fit_bagging_classifier,
     fit_random_forest,
+    fit_majority_baseline,
 )
 
 
@@ -80,6 +82,7 @@ def test_fit_bagging_classifier():
         fit_decision_tree,
         fit_bagging_classifier,
         fit_random_forest,
+        fit_majority_baseline,
     ],
 )
 def test_reject_misaligned_training_data(trainer):
@@ -143,6 +146,7 @@ def test_model_reproducibility(trainer):
         fit_decision_tree,
         fit_bagging_classifier,
         fit_random_forest,
+        fit_majority_baseline,
     ],
 )
 def test_train_with_teacher_pseudo_labels(trainer):
@@ -221,3 +225,51 @@ def test_fit_random_forest():
         tree.max_features_ == 2
         for tree in model.estimators_
     )
+
+
+def test_fit_majority_baseline():
+    """Verify that the baseline predicts the training majority."""
+
+    X_train = pd.DataFrame({
+        "distinct_days_30d": list(range(1, 21)),
+    })
+
+    y_train = pd.Series([0] * 18 + [1] * 2)
+
+    X_test = pd.DataFrame({
+        "distinct_days_30d": [2, 10, 19, 25],
+    })
+
+    model = fit_majority_baseline(
+        X_train,
+        y_train,
+    )
+
+    predictions = model.predict(X_test)
+
+    assert isinstance(model, DummyClassifier)
+    assert model.strategy == "most_frequent"
+    assert predictions.tolist() == [0, 0, 0, 0]
+
+
+def test_majority_baseline_predicts_anomaly_majority():
+    """Verify that the baseline learns an anomaly majority."""
+
+    X_train = pd.DataFrame({
+        "distinct_days_30d": list(range(1, 21)),
+    })
+
+    y_train = pd.Series([0] * 2 + [1] * 18)
+
+    X_test = pd.DataFrame({
+        "distinct_days_30d": [2, 10, 19, 25],
+    })
+
+    model = fit_majority_baseline(
+        X_train,
+        y_train,
+    )
+
+    predictions = model.predict(X_test)
+
+    assert predictions.tolist() == [1, 1, 1, 1]

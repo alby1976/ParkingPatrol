@@ -16,6 +16,7 @@ Typical Usage:
 """
 
 import pandas as pd
+from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import (
     BaggingClassifier,
     RandomForestClassifier,
@@ -154,6 +155,40 @@ def fit_random_forest(
         bootstrap=True,
         max_features="sqrt",
         random_state=random_state,
+    )
+
+    model.fit(X_train, y_train)
+
+    return model
+
+
+def fit_majority_baseline(
+        X_train: pd.DataFrame,
+        y_train: pd.Series,
+) -> DummyClassifier:
+    """Train a majority-class baseline classifier.
+
+    Predict the most frequent class determined exclusively
+    from training labels, regardless of feature values.
+
+    Args:
+        X_train: Historical numerical training features.
+        y_train: Corresponding binary pseudo-labels.
+
+    Returns:
+        A fitted majority-class DummyClassifier.
+
+    Raises:
+        ValueError: If training data fails shared validation.
+
+    Note:
+        This classifier provides a comparison benchmark
+        rather than a parking anomaly detection model.
+    """
+    validate_training_data(X_train, y_train)
+
+    model: DummyClassifier = DummyClassifier(
+        strategy="most_frequent",
     )
 
     model.fit(X_train, y_train)
