@@ -3,7 +3,9 @@
 No Google access, direct enforcement or inference of actual parking duration.
 """
 from __future__ import annotations
+
 from datetime import timedelta
+
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import IsolationForest
@@ -51,7 +53,7 @@ def build_vehicle_day_features(checks: pd.DataFrame, sightings: pd.DataFrame) ->
     s = sightings[["vehicle_id", "check_id", "area_id", "observed_at"]].copy()
     observed = s.merge(c, on=["check_id", "area_id"], how="inner",
                        validate="many_to_one").drop_duplicates(
-                           ["vehicle_id", "check_id", "area_id"])
+        ["vehicle_id", "check_id", "area_id"])
     if observed.empty:
         return pd.DataFrame(columns=output_cols)
     complete = (c.loc[c["check_complete"] == True]
@@ -68,17 +70,19 @@ def build_vehicle_day_features(checks: pd.DataFrame, sightings: pd.DataFrame) ->
         first_hour=("hour", "min"), last_hour=("hour", "max")).join(coverage)
     perday["area_completed_checks_day"] = perday["completed"]
     perday["observed_fraction_day"] = (
-        perday["seen"] / perday["completed"].replace(0, np.nan))
+            perday["seen"] / perday["completed"].replace(0, np.nan))
     perday["check_hour_span"] = perday["last_hour"] - perday["first_hour"]
     result = perday.reset_index()
     dates_by_vehicle = {
         vehicle: sorted(pd.to_datetime(group["day"]).dt.date.unique())
         for vehicle, group in result.groupby("vehicle_id")
     }
+
     def recent_days(row: pd.Series) -> int:
         day = pd.Timestamp(row["day"]).date()
         start = day - timedelta(days=29)
         return sum(start <= d <= day for d in dates_by_vehicle[row["vehicle_id"]])
+
     result["distinct_days_30d"] = result.apply(recent_days, axis=1)
     return result[output_cols].reset_index(drop=True)
 
@@ -91,11 +95,9 @@ def mark_repeat_check_suspicious(features: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-
 def score_lof_anomalies(
-    features: pd.DataFrame, *, min_samples: int = 20
+        features: pd.DataFrame, *, min_samples: int = 20
 ) -> pd.DataFrame:
-
     """Score unusual feature patterns using exploratory Local Outlier Factor.
 
     LOF scores indicate unusual observation patterns, not parking
@@ -124,7 +126,6 @@ def score_lof_anomalies(
     if len(out) < min_samples:
         return out
 
-
     matrix = out[list(FEATURES)].astype(float)
     eligible = matrix.notna().all(axis=1) & np.isfinite(matrix).all(axis=1)
 
@@ -137,7 +138,6 @@ def score_lof_anomalies(
     if valid.nunique().max() <= 1:
         out["lof_status"] = "no_feature_variation"
         return out
-
 
     # Skip scoring when identical feature vectors overwhelm the
     # default 20-neighbour LOF configuration.

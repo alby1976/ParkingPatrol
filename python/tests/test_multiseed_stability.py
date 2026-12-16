@@ -61,7 +61,7 @@ def test_multiseed_reports_lof_status():
     # For these five scenarios, duplicated feature neighbourhoods
     # prevent LOF scoring.
     assert (
-        results["lof_status"] == "duplicate_neighborhood"
+            results["lof_status"] == "duplicate_neighborhood"
     ).all()
 
     assert (results["lof_scored"] == 0).all()

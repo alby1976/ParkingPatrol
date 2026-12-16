@@ -1,13 +1,12 @@
 """Synthetic, test-first verification workflow tests. No real plate data."""
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
-import sys
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from verification import record_review, record_manual_action  # noqa: E402
-
 
 WHEN = datetime(2026, 11, 5, 20, 0, tzinfo=timezone.utc)
 

@@ -179,7 +179,6 @@ def parse_outline(path: Path) -> list[dict[str, object] | None]:
     current_slide: dict[str, Any] | None = None
     current_section = None
 
-
     for line in path.read_text(encoding="utf-8").splitlines():
         text = line.strip()
 
@@ -573,7 +572,6 @@ def add_speaker_notes(
         if bold:
             for run in paragraph.runs:
                 run.font.bold = True
-
 
     # Compact narration cues appear first in Presenter View.
     if quick_cues:

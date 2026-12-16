@@ -43,10 +43,10 @@ def test_missing_or_invalid_fields_fail_closed():
         "reported_at": "2026-11-12T09:30:00-07:00",
     }])
     for name, value in (
-        ("staff_status", None), ("staff_status", ""),
-        ("staff_status", "Confirmed"), ("vehicle_id", ""),
-        ("vehicle_id", "ABC123"),
-        ("reported_at", "bad")
+            ("staff_status", None), ("staff_status", ""),
+            ("staff_status", "Confirmed"), ("vehicle_id", ""),
+            ("vehicle_id", "ABC123"),
+            ("reported_at", "bad")
     ):
         frame = base.copy()
         frame.loc[0, name] = value

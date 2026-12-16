@@ -22,7 +22,7 @@ py-modules = ["cleaning", "pattern_detection", "synthetic_data", "verification",
 "" = "src"
 
 [tool.setuptools.dynamic]
-dependencies = {file = ["requirements.txt"]}
+dependencies = { file = ["requirements.txt"] }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

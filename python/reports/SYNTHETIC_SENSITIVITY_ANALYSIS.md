@@ -5,40 +5,47 @@
 
 ## Objective
 
-Examine whether increasing the synthetic observation period from 10 to 30 days changes the behaviour of the two-check rule, Isolation Forest, and Local Outlier Factor (LOF).
+Examine whether increasing the synthetic observation period from 10 to 30 days changes the behaviour of the two-check
+rule, Isolation Forest, and Local Outlier Factor (LOF).
 
 ## Experimental Results
 
-| Metric | 10 days | 30 days |
-|---|---:|---:|
-| Inspection rounds | 18 | 55 |
-| Vehicle sightings | 448 | 1,374 |
-| Vehicle-day observations | 315 | 965 |
-| Distinct feature patterns | 23 | 79 |
-| Largest duplicate group | 74 | 117 |
-| Two-check rule flags | 133 (42.2%) | 409 (42.4%) |
-| Isolation Forest flags | 32 (10.2%) | 97 (10.1%) |
-| LOF scored rows | 0 | 0 |
+| Metric                    |     10 days |     30 days |
+|---------------------------|------------:|------------:|
+| Inspection rounds         |          18 |          55 |
+| Vehicle sightings         |         448 |       1,374 |
+| Vehicle-day observations  |         315 |         965 |
+| Distinct feature patterns |          23 |          79 |
+| Largest duplicate group   |          74 |         117 |
+| Two-check rule flags      | 133 (42.2%) | 409 (42.4%) |
+| Isolation Forest flags    |  32 (10.2%) |  97 (10.1%) |
+| LOF scored rows           |           0 |           0 |
 
 Both datasets were generated with random seed 120, using the existing synthetic-data generator.
 
 ## Findings
 
-The extended 30-day dataset contained more observations and distinct feature patterns, but feature diversity increased only slightly, from 7.3% to 8.2%.
+The extended 30-day dataset contained more observations and distinct feature patterns, but feature diversity increased
+only slightly, from 7.3% to 8.2%.
 
-The two-check rule produced similar flagging rates across both periods. Isolation Forest also flagged approximately 10% of observations, consistent with its configured contamination parameter.
+The two-check rule produced similar flagging rates across both periods. Isolation Forest also flagged approximately 10%
+of observations, consistent with its configured contamination parameter.
 
 LOF remained unscored because the largest duplicate-feature groups exceeded its configured 20-neighbor threshold.
 
 ## Limitations
 
-These datasets contain fictional observations and are not independent real-world samples. The 30-day dataset extends the same seeded simulation process.
+These datasets contain fictional observations and are not independent real-world samples. The 30-day dataset extends the
+same seeded simulation process.
 
-Anomaly flags do not establish unauthorized parking. No detection accuracy, precision, or recall can be inferred without independently verified ground-truth labels.
+Anomaly flags do not establish unauthorized parking. No detection accuracy, precision, or recall can be inferred without
+independently verified ground-truth labels.
 
 ## Conclusion
 
-Increasing the synthetic observation period alone did not resolve LOF's duplicate-neighborhood limitation. Future experiments should prioritize meaningful feature variation and sensitivity to inspection conditions rather than simply increasing the number of observations.
+Increasing the synthetic observation period alone did not resolve LOF's duplicate-neighborhood limitation. Future
+experiments should prioritize meaningful feature variation and sensitivity to inspection conditions rather than simply
+increasing the number of observations.
 
 
 ---
@@ -47,7 +54,8 @@ Increasing the synthetic observation period alone did not resolve LOF's duplicat
 
 ### Objective
 
-Evaluate how adding a complaint-triggered inspection affects rule-based detection, Isolation Forest and Local Outlier Factor (LOF).
+Evaluate how adding a complaint-triggered inspection affects rule-based detection, Isolation Forest and Local Outlier
+Factor (LOF).
 
 The revised dataset simulates 10 days of activity in a 38-stall customer-only parking lot.
 
@@ -64,13 +72,13 @@ The revised dataset simulates 10 days of activity in a 38-stall customer-only pa
 
 ### Model comparison
 
-| Metric | Routine only | All inspections |
-| --- | ---: | ---: |
-| Inspections | 19 | 20 |
-| Vehicle-day records | 315 | 321 |
-| Rule-based flags | 118 | 137 |
-| Isolation Forest flags | 32 | 30 |
-| LOF | Unscored | Unscored |
+| Metric                 | Routine only | All inspections |
+|------------------------|-------------:|----------------:|
+| Inspections            |           19 |              20 |
+| Vehicle-day records    |          315 |             321 |
+| Rule-based flags       |          118 |             137 |
+| Isolation Forest flags |           32 |              30 |
+| LOF                    |     Unscored |        Unscored |
 
 Isolation Forest used contamination=0.10. The two scenarios were fitted separately.
 
@@ -99,13 +107,15 @@ Thus, 18 classifications changed, even though the total number of flags decrease
 
 The Jaccard agreement between the flagged sets was 22/40 = 55%.
 
-These differences reflect changed observation features and model refitting. Their separate contributions have not been isolated.
+These differences reflect changed observation features and model refitting. Their separate contributions have not been
+isolated.
 
 ### LOF findings
 
 LOF remained unscored because identical feature patterns overwhelmed its configured neighbourhood.
 
-The realistic dataset contained 66 unique feature patterns among 321 vehicle-day records, with a largest identical group of 57.
+The realistic dataset contained 66 unique feature patterns among 321 vehicle-day records, with a largest identical group
+of 57.
 
 An unscored model is not equivalent to a model detecting zero anomalies.
 
@@ -135,7 +145,8 @@ Related GitHub issue: #7
 
 ### Objective
 
-Examine whether rule-based detection, Isolation Forest and LOF behave consistently across five fictional parking datasets generated with different random seeds.
+Examine whether rule-based detection, Isolation Forest and LOF behave consistently across five fictional parking
+datasets generated with different random seeds.
 
 ### Experimental configuration
 
@@ -153,27 +164,29 @@ All probabilities are experimental assumptions, not measured clinic frequencies.
 ### Results
 
 | Seed | Inspections | Sightings | Vehicle-days | Rule flags | Isolation Forest flags | LOF scored |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 120 | 20 | 480 | 321 | 137 | 30 | 0 |
-| 121 | 21 | 526 | 341 | 161 | 34 | 0 |
-| 122 | 19 | 499 | 354 | 113 | 35 | 0 |
-| 123 | 23 | 567 | 354 | 185 | 33 | 0 |
-| 124 | 22 | 551 | 358 | 158 | 33 | 0 |
+|------|------------:|----------:|-------------:|-----------:|-----------------------:|-----------:|
+| 120  |          20 |       480 |          321 |        137 |                     30 |          0 |
+| 121  |          21 |       526 |          341 |        161 |                     34 |          0 |
+| 122  |          19 |       499 |          354 |        113 |                     35 |          0 |
+| 123  |          23 |       567 |          354 |        185 |                     33 |          0 |
+| 124  |          22 |       551 |          358 |        158 |                     33 |          0 |
 
 ### Flag-rate stability
 
-| Statistic | Rule-based | Isolation Forest |
-| --- | ---: | ---: |
-| Mean | 43.6% | 9.5% |
-| Minimum | 31.9% | 9.2% |
-| Maximum | 52.3% | 10.0% |
-| Range | 20.4 percentage points | 0.8 percentage points |
+| Statistic |             Rule-based |      Isolation Forest |
+|-----------|-----------------------:|----------------------:|
+| Mean      |                  43.6% |                  9.5% |
+| Minimum   |                  31.9% |                  9.2% |
+| Maximum   |                  52.3% |                 10.0% |
+| Range     | 20.4 percentage points | 0.8 percentage points |
 
 Rule-based review flags varied considerably across the five synthetic scenarios.
 
-Isolation Forest flagged approximately 10% of vehicle-day records, consistent with its configured contamination parameter. This does not establish predictive accuracy or stability of individual flagged vehicles.
+Isolation Forest flagged approximately 10% of vehicle-day records, consistent with its configured contamination
+parameter. This does not establish predictive accuracy or stability of individual flagged vehicles.
 
-LOF scored zero records across the five scenarios. It should be reported as **unscored**, not as detecting zero anomalies.
+LOF scored zero records across the five scenarios. It should be reported as **unscored**, not as detecting zero
+anomalies.
 
 ### Reproducibility
 
@@ -198,10 +211,12 @@ The student reported:
 
 ### Conclusion
 
-The five-seed experiment found substantial variation in rule-based flag rates, while Isolation Forest's overall flag rate remained close to its configured contamination level.
+The five-seed experiment found substantial variation in rule-based flag rates, while Isolation Forest's overall flag
+rate remained close to its configured contamination level.
 
 LOF remained unscored in every scenario.
 
-These results support further investigation of inspection-adjusted statistical methods and better observation data, rather than claims of demonstrated violation-detection accuracy.
+These results support further investigation of inspection-adjusted statistical methods and better observation data,
+rather than claims of demonstrated violation-detection accuracy.
 
 Related GitHub issue: #7

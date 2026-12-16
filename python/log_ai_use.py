@@ -104,7 +104,7 @@ def add(args: argparse.Namespace) -> None:
 
 
 def update_history_status(
-    text: str, entry_id: str, action: str
+        text: str, entry_id: str, action: str
 ) -> str:
     """Synchronize a history entry with its review decision."""
     statuses = {
@@ -123,7 +123,7 @@ def update_history_status(
     matches = [
         i for i, line in enumerate(lines)
         if line.startswith("| ")
-        and f"({entry_id})" in line
+           and f"({entry_id})" in line
     ]
 
     if len(matches) != 1:
