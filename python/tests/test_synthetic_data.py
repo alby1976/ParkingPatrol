@@ -1,7 +1,7 @@
 """Synthetic fixture tests, without production or identifiable parking data."""
+import sys
 from datetime import time
 from pathlib import Path
-import sys
 
 import pandas as pd
 import pytest
@@ -209,8 +209,8 @@ def test_vehicle_observations_within_thirty_minutes():
     )
 
     elapsed = (
-        sightings["observed_at"] - sightings["check_at"]
-    ).dt.total_seconds() / 60
+                      sightings["observed_at"] - sightings["check_at"]
+              ).dt.total_seconds() / 60
 
     assert (elapsed <= sightings["duration_minutes"]).all()
 
@@ -306,18 +306,17 @@ def test_inspection_rounds_do_not_overlap():
         group = group.sort_values("check_at")
 
         finish_times = (
-            group["check_at"]
-            + pd.to_timedelta(group["duration_minutes"], unit="m")
+                group["check_at"]
+                + pd.to_timedelta(group["duration_minutes"], unit="m")
         )
 
         next_starts = group["check_at"].shift(-1)
 
         # Every inspection must finish before the next begins.
         assert (
-            finish_times.iloc[:-1].to_numpy()
-            <= next_starts.iloc[:-1].to_numpy()
+                finish_times.iloc[:-1].to_numpy()
+                <= next_starts.iloc[:-1].to_numpy()
         ).all()
-
 
 
 def test_complaint_during_active_inspection_reuses_that_inspection():
@@ -452,7 +451,7 @@ def test_complaint_before_routine_inspection_starts_promptly(monkeypatch):
 
     complaints = checks.loc[
         checks["inspection_reason"] == "customer_complaint"
-    ]
+        ]
 
     assert len(complaints) == 1
 
@@ -466,14 +465,14 @@ def test_complaint_before_routine_inspection_starts_promptly(monkeypatch):
 
     # Inspections must not overlap.
     finish_times = (
-        checks["check_at"]
-        + pd.to_timedelta(checks["duration_minutes"], unit="m")
+            checks["check_at"]
+            + pd.to_timedelta(checks["duration_minutes"], unit="m")
     )
     next_starts = checks["check_at"].shift(-1)
 
     assert (
-        finish_times.iloc[:-1].to_numpy()
-        <= next_starts.iloc[:-1].to_numpy()
+            finish_times.iloc[:-1].to_numpy()
+            <= next_starts.iloc[:-1].to_numpy()
     ).all()
 
 

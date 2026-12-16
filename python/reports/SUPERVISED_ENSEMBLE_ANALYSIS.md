@@ -26,19 +26,19 @@ Pseudo-labels do not represent confirmed parking violations.
 
 ## 3. Experimental Configuration
 
-| Parameter | Value |
-|---|---|
-| Parking capacity | 38 stalls |
-| Simulation duration | 90 calendar days |
-| Training period | 60 calendar days |
-| Testing period | 30 calendar days |
-| Occupancy rate | 65% |
-| Isolation Forest contamination | 0.10 |
-| Bagging estimators | 100 |
-| Random Forest estimators | 100 |
-| Random Forest feature selection | Square root |
-| Model random seed | 42 |
-| Simulation seeds | 42, 19, 120, 2026, 2027 |
+| Parameter                       | Value                   |
+|---------------------------------|-------------------------|
+| Parking capacity                | 38 stalls               |
+| Simulation duration             | 90 calendar days        |
+| Training period                 | 60 calendar days        |
+| Testing period                  | 30 calendar days        |
+| Occupancy rate                  | 65%                     |
+| Isolation Forest contamination  | 0.10                    |
+| Bagging estimators              | 100                     |
+| Random Forest estimators        | 100                     |
+| Random Forest feature selection | Square root             |
+| Model random seed               | 42                      |
+| Simulation seeds                | 42, 19, 120, 2026, 2027 |
 
 The experiment uses synthetic observations rather than actual
 customer information.
@@ -67,12 +67,12 @@ stability and feature-label alignment.
 The following results represent arithmetic means across five
 synthetic simulations.
 
-| Model | Accuracy | Precision | Recall | F1 |
-|---|---:|---:|---:|---:|
-| Majority baseline | 0.8231 | 0.0000 | 0.0000 | 0.0000 |
-| Decision Tree | 0.9872 | 0.9716 | 0.9474 | 0.9589 |
-| Bagging | 0.9850 | 0.9719 | 0.9315 | 0.9509 |
-| Random Forest | 0.9889 | 0.9865 | 0.9455 | 0.9652 |
+| Model             | Accuracy | Precision | Recall |     F1 |
+|-------------------|---------:|----------:|-------:|-------:|
+| Majority baseline |   0.8231 |    0.0000 | 0.0000 | 0.0000 |
+| Decision Tree     |   0.9872 |    0.9716 | 0.9474 | 0.9589 |
+| Bagging           |   0.9850 |    0.9719 | 0.9315 | 0.9509 |
+| Random Forest     |   0.9889 |    0.9865 | 0.9455 | 0.9652 |
 
 Random Forest achieved the highest mean testing F1, precision
 and accuracy.
@@ -101,12 +101,12 @@ Across five simulations, the testing partitions contained
 5,246 synthetic vehicle-day observations, including 937
 Isolation Forest reference anomalies.
 
-| Model | TN | FP | FN | TP |
-|---|---:|---:|---:|---:|
-| Majority baseline | 4309 | 0 | 937 | 0 |
-| Decision Tree | 4287 | 22 | 45 | 892 |
-| Bagging | 4288 | 21 | 57 | 880 |
-| Random Forest | 4298 | 11 | 47 | 890 |
+| Model             |   TN | FP |  FN |  TP |
+|-------------------|-----:|---:|----:|----:|
+| Majority baseline | 4309 |  0 | 937 |   0 |
+| Decision Tree     | 4287 | 22 |  45 | 892 |
+| Bagging           | 4288 | 21 |  57 | 880 |
+| Random Forest     | 4298 | 11 |  47 | 890 |
 
 Random Forest produced the fewest total disagreements
 with the Isolation Forest teacher.
@@ -116,12 +116,12 @@ verified parking violations.
 
 ## 8. Stability and Generalization
 
-| Model | Mean F1 | F1 Std. Dev. | Mean F1 Gap |
-|---|---:|---:|---:|
-| Majority baseline | 0.0000 | 0.0000 | 0.0000 |
-| Decision Tree | 0.9589 | 0.0242 | 0.0411 |
-| Bagging | 0.9509 | 0.0301 | 0.0491 |
-| Random Forest | 0.9652 | 0.0158 | 0.0348 |
+| Model             | Mean F1 | F1 Std. Dev. | Mean F1 Gap |
+|-------------------|--------:|-------------:|------------:|
+| Majority baseline |  0.0000 |       0.0000 |      0.0000 |
+| Decision Tree     |  0.9589 |       0.0242 |      0.0411 |
+| Bagging           |  0.9509 |       0.0301 |      0.0491 |
+| Random Forest     |  0.9652 |       0.0158 |      0.0348 |
 
 All three tree-based classifiers achieved perfect training
 F1 but lower testing F1.
@@ -130,6 +130,16 @@ This suggests possible overfitting to the training pseudo-labels.
 
 Random Forest demonstrated the smallest mean F1 gap and lowest
 F1 variability among the tree-based classifiers.
+
+### Comparative visualization
+
+![Supervised model F1 comparison](supervised_f1_comparison.png)
+
+Figure 1. Mean testing F1 with standard deviation and individual
+results across five synthetic simulation seeds. Random Forest
+demonstrates the highest mean F1 and lowest F1 variability among
+the tree-based classifiers. Results measure agreement with
+Isolation Forest pseudo-labels, not verified parking violations.
 
 ## 9. Research Conclusion
 
@@ -193,8 +203,19 @@ Full regression testing:
 python -m pytest -q
 ```
 
-Latest student-reported regression result:
-139 tests passed in 9.30 seconds.
+### Final software verification
+
+- Python version: 3.13.14
+- Regression tests: 140 passed in 14.29 seconds under coverage
+- Coverage tool: coverage.py 7.18.0
+- Overall statement and branch coverage: 87%
+
+The pseudo-labelling, supervised ensemble, classification
+evaluation and supervised reporting modules achieved 100%
+coverage. Experiment orchestration achieved 87%.
+
+Coverage results provide additional software quality evidence
+but do not establish scientific validity or detection accuracy.
 
 ## 13. AI-Assisted Development
 

@@ -1,4 +1,3 @@
-
 """Generate a reproducible ParkingPatrol synthetic model comparison chart.
 
 The chart compares the two-check rule, Isolation Forest, and LOF.
@@ -8,8 +7,8 @@ Usage:
     python reports/model_comparison_chart.py
 """
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd

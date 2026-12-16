@@ -49,8 +49,8 @@ def _timestamp(value: datetime) -> datetime:
 
 
 def record_review(
-    *, vehicle_id: str, suspicious: bool, finding: str,
-    reviewer_id: str, evidence_ref: str, reviewed_at: datetime
+        *, vehicle_id: str, suspicious: bool, finding: str,
+        reviewer_id: str, evidence_ref: str, reviewed_at: datetime
 ) -> ReviewOutcome:
     """Record a human finding; a suspicion alone never establishes violation.
 
@@ -86,8 +86,8 @@ def record_review(
 
 
 def record_manual_action(
-    review: ReviewOutcome, *, action: str, staff_id: str,
-    action_ref: str, action_at: datetime
+        review: ReviewOutcome, *, action: str, staff_id: str,
+        action_ref: str, action_at: datetime
 ) -> ReviewOutcome:
     """Record a separate staff-reported on-site ticket/tag after confirmation.
 

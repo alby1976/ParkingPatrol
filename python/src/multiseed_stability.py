@@ -18,11 +18,11 @@ from collections.abc import Sequence
 
 import pandas as pd
 
-from synthetic_data import SyntheticConfig, generate_synthetic_data
 from pattern_detection import (
     build_vehicle_day_features,
     compare_review_methods,
 )
+from synthetic_data import SyntheticConfig, generate_synthetic_data
 
 
 def evaluate_multiple_seeds(seeds: Sequence[int]) -> pd.DataFrame:

@@ -1,7 +1,4 @@
-
 """Regression tests for the AI-use logging utility."""
-
-from pathlib import Path
 
 import log_ai_use
 

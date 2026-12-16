@@ -1,10 +1,10 @@
-
 """Tests for the synthetic model-comparison chart."""
 
 import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+
 _original_close = plt.close
 REPORTS_DIR = Path(__file__).resolve().parents[1] / "reports"
 sys.path.insert(0, str(REPORTS_DIR))

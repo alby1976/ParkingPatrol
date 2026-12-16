@@ -11,8 +11,13 @@ Typical Usage:
     Compare supervised predictions against Isolation Forest
     pseudo-labels using classification metrics.
 """
-from sklearn.metrics import (accuracy_score, precision_score, recall_score, f1_score, confusion_matrix, )
-
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    confusion_matrix,
+)
 
 def validate_classification_inputs(y_true: list[int], y_pred: list[int], ) -> None:
     """Validate binary classification inputs.
@@ -35,7 +40,10 @@ def validate_classification_inputs(y_true: list[int], y_pred: list[int], ) -> No
         raise ValueError("Classification labels must be binary")
 
 
-def calculate_classification_metrics(y_true: list[int], y_pred: list[int], ) -> dict[str, float]:
+def calculate_classification_metrics(
+        y_true: list[int],
+        y_pred: list[int],
+) -> dict[str, float]:
     """Calculate binary classification performance metrics.
 
     Evaluate supervised predictions against reference
@@ -59,12 +67,23 @@ def calculate_classification_metrics(y_true: list[int], y_pred: list[int], ) -> 
     """
     validate_classification_inputs(y_true, y_pred)
     return {"accuracy": float(accuracy_score(y_true, y_pred)),
-            "precision": float(precision_score(y_true, y_pred, pos_label=1, zero_division=0, )),
-            "recall": float(recall_score(y_true, y_pred, pos_label=1, zero_division=0, )),
+            "precision": float(
+                precision_score(
+                    y_true, y_pred, pos_label=1, zero_division=0,
+                )
+            ),
+            "recall": float(
+                recall_score(
+                    y_true, y_pred, pos_label=1, zero_division=0,
+                )
+            ),
             "f1": float(f1_score(y_true, y_pred, pos_label=1, zero_division=0, )), }
 
 
-def calculate_confusion_matrix(y_true: list[int], y_pred: list[int], ) -> dict[str, int]:
+def calculate_confusion_matrix(
+        y_true: list[int],
+        y_pred: list[int],
+) -> dict[str, int]:
     """Calculate binary classification confusion matrix counts.
 
     Compare predicted labels against reference pseudo-labels.
@@ -130,8 +149,12 @@ def evaluate_predictions(y_true: list[int], y_pred: list[int], ) -> dict:
             "predicted_positive_count": counts["tp"] + counts["fp"], }
 
 
-def evaluate_train_test(y_train_true: list[int], y_train_pred: list[int], y_test_true: list[int],
-                        y_test_pred: list[int], ) -> dict:
+def evaluate_train_test(
+        y_train_true: list[int],
+        y_train_pred: list[int],
+        y_test_true: list[int],
+        y_test_pred: list[int],
+) -> dict:
     """Evaluate training and testing predictions separately.
 
     Apply identical evaluation metrics to both partitions
@@ -161,7 +184,10 @@ def evaluate_train_test(y_train_true: list[int], y_train_pred: list[int], y_test
             "test": evaluate_predictions(y_test_true, y_test_pred, ), }
 
 
-def calculate_generalization_gap(train_metrics: dict[str, float], test_metrics: dict[str, float], ) -> dict[str, float]:
+def calculate_generalization_gap(
+        train_metrics: dict[str, float],
+        test_metrics: dict[str, float],
+) -> dict[str, float]:
     """Calculate signed training-testing performance gaps.
 
     Subtract testing metrics from training metrics to
@@ -185,4 +211,4 @@ def calculate_generalization_gap(train_metrics: dict[str, float], test_metrics: 
         generalization or reduced overfitting.
     """
     return {metric: train_metrics[metric] - test_metrics[metric] for metric in
-        ("accuracy", "precision", "recall", "f1")}
+            ("accuracy", "precision", "recall", "f1")}

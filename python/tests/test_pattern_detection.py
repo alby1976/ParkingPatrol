@@ -1,11 +1,13 @@
 """Synthetic tests: same-day rule and exploratory anomaly detector."""
 import sys
 from pathlib import Path
+
 import pandas as pd
 import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from pattern_detection import (build_vehicle_day_features,
-    mark_repeat_check_suspicious, score_anomalies, combine_review_signals)
+                               mark_repeat_check_suspicious, score_anomalies, combine_review_signals)
 
 
 def records():
@@ -89,7 +91,6 @@ def test_small_samples_do_not_get_anomaly_labels():
     assert scored["model_status"].eq("insufficient_samples").all()
 
 
-
 def test_lof_small_samples_do_not_get_anomaly_labels():
     """Skip LOF scoring when too few observations are available."""
     from pattern_detection import score_lof_anomalies
@@ -102,7 +103,6 @@ def test_lof_small_samples_do_not_get_anomaly_labels():
     assert scored["lof_suspicious"].eq(False).all()
     assert scored["lof_score"].isna().all()
     assert scored["lof_status"].eq("insufficient_samples").all()
-
 
 
 def test_lof_skips_heavily_duplicated_features():
@@ -126,7 +126,6 @@ def test_lof_skips_heavily_duplicated_features():
     assert scored["lof_status"].eq("no_feature_variation").all()
     assert scored["lof_score"].isna().all()
     assert not scored["lof_suspicious"].any()
-
 
 
 def test_lof_rejects_mixed_duplicate_neighborhoods():
@@ -187,8 +186,8 @@ def test_unsupervised_model_yields_separate_nonprobabilistic_signal():
         "distinct_areas_day": 1, "check_hour_span": 0.0,
     } for i in range(40)]
     rows[0].update(same_day_distinct_checks=7, distinct_days_30d=12,
-        area_completed_checks_day=8, observed_fraction_day=0.875,
-        distinct_areas_day=3, check_hour_span=10.0)
+                   area_completed_checks_day=8, observed_fraction_day=0.875,
+                   distinct_areas_day=3, check_hour_span=10.0)
     scored = score_anomalies(pd.DataFrame(rows), min_samples=20, contamination=0.05)
     assert scored["model_status"].eq("scored").all()
     assert scored["anomaly_suspicious"].any()
