@@ -1,4 +1,4 @@
-# DATA120 Python Capstone — AI Agent Instructions (AGENTS.md)
+# ParkingPatrol Python — AI Agent Instructions (AGENTS.md)
 
 Scope: All work in `python/`. These instructions **do not** authorize edits to the production `apps-script/` parking
 application.
@@ -7,55 +7,21 @@ application.
 utilities. For every Python file created or modified, follow PEP 257 and Google-style docstrings; start modules with the
 specified Module summary / Design Pattern / Pattern Rationale / Typical Usage template, accurately documenting `None`
 when appropriate. Explain why code exists, do not invent patterns, preserve behavior/type hints during
-documentation-only work, and verify the docstring checklist and actual test outcomes. The additional course-specific and
-approval rules below remain in force.
+documentation-only work, and verify the docstring checklist and actual test outcomes. The development and approval rules below remain in force.
 
-## Purpose
+## Purpose and development mode
 
-Support a learner-led University of Calgary DATA120 mini capstone analyzing repeated parking sightings collected through
-the existing Google Forms → Google Sheets → Apps Script workflow. Focus on Python, pandas, explainable visualizations,
-cautious ML experiments, and a defensible report.
+Develop ParkingPatrol as a modular, research-oriented application for analyzing intermittent repeat-parking observations collected through the existing Google Forms → Google Sheets → Apps Script workflow. The DATA120 final academic phase is preserved at the signed tag [data120-final-2026-12-16](https://github.com/alby1976/ParkingPatrol/releases/tag/data120-final-2026-12-16). New work is post-course development, separate from submitted or historical assessment materials. Do not alter the tagged snapshot, original presentation, historical evidence, or historical AI disclosures.
 
-## Academic integrity: required first step
+## Agent automation and owner acceptance
 
-1.
-Read [ACADEMIC_INTEGRITY_AND_COURSE_POLICIES.md](docs/policies/ACADEMIC_INTEGRITY_AND_COURSE_POLICIES.md), [AI_USE_LOG.md](docs/ai/AI_USE_LOG.md),
-and [CITATIONS_COPYRIGHT_PRIVACY_CHECKLIST.md](docs/policies/CITATIONS_COPYRIGHT_PRIVACY_CHECKLIST.md) before suggesting
-assessment-related changes.
-2. **Do not assume that AI-generated assignment work is permitted.** The course permits GAI only within each
-   assignment's instructor-defined rules. Request/verify those rules before providing submission-ready AI-produced
-   answers or interpretations. Planning, explanation, learning scaffolds, and code review must remain within permitted
-   boundaries.
-3. The student owns research choices, analysis, calculations, interpretation, and conclusions. Teach and explain; do not
-   substitute GAI-generated judgment for the student's own work.
-4. **Mandatory sprint-level AI review and acceptance gate:**
-    - Consolidate routine AI-assisted coding, testing, debugging,
-      documentation and learning guidance within an approved sprint.
-    - Maintain an accurate record of AI contributions and actual
-      RED/GREEN/REFACTOR test results throughout development.
-    - Routine work within the approved sprint may proceed without
-      separate acceptance gates for every individual TDD phase.
-    - Significant changes to scope, architecture, research methodology,
-      academic permissions, privacy or security require separate
-      explicit approval before proceeding.
-    - Before committing, pushing or submitting AI-assisted sprint
-      material, register its consolidated contribution using
-      log_ai_use.py.
-    - Present the material to the student. STOP for explicit reading
-      confirmation, followed by explicit acceptance.
-    - Run the acceptance check before committing or pushing.
-    - Rejected or revised material requires renewed review.
-    - Complete the consolidated review before starting another sprint.
-      Do not defer unresolved AI contributions to future sprints.
-    - Never infer human acceptance or fabricate verification evidence.
-    - Student acceptance does not establish instructor permission,
-      scientific validity or independent authorship.
-    - Formal academic AI citations and disclosure remain mandatory.
-5. Cite permitted AI usage and third-party datasets, code, methods, references, visual assets, and reused personal work
-   following assignment instructions (APA recommended in supplied policy). Check each citation against real sources.
-   Never invent references.
-6. Do not upload classmates' assignments or peer work to an AI system without explicit consent. Ask instructor if
-   assignment-specific GAI permissions are unclear.
+- The owner approves sprint scope, scientific decisions, significant architecture changes, and production deployment. Within a specifically approved sprint, the agent may automate implementation, TDD, debugging, documentation, coverage checks, issue linking, and preparation of branches and pull requests.
+- Do not require per-function or per-test confirmation. Keep changes reviewable and stop for scope expansion, security, privacy, real-data access, or production integration.
+- Keep one consolidated, accurate AI contribution record per sprint, with actual RED/GREEN/REFACTOR outcomes and limitations. Use [log_ai_use.py](log_ai_use.py) and preserve historical entries; do not fabricate evidence or owner approval.
+- Before committing or pushing AI-assisted sprint material, register the contribution, present the actual material for review, and stop for explicit owner reading confirmation followed by explicit acceptance. Verify the acceptance check reports CLEAR. Rejected or revised material requires renewed review.
+- Prepare owner-signed local commits if the agent cannot sign; do not silently create unsigned commits in place of the existing signed workflow. Never merge to main or deploy without explicit owner authorization.
+- For assessment-related work, the original course and assignment policies still apply: consult [ACADEMIC_INTEGRITY_AND_COURSE_POLICIES.md](docs/policies/ACADEMIC_INTEGRITY_AND_COURSE_POLICIES.md), [AI_USE_LOG.md](docs/ai/AI_USE_LOG.md), and [CITATIONS_COPYRIGHT_PRIVACY_CHECKLIST.md](docs/policies/CITATIONS_COPYRIGHT_PRIVACY_CHECKLIST.md). Post-course automation is not retroactive instructor permission. No AI-generated assignment submission or claims of independent authorship; retain formal academic citations where required.
+- Check third-party sources, dependencies, licenses and citations; never invent references or disclose private records.
 
 ## Privacy, security, copyright
 
@@ -77,8 +43,8 @@ assessment-related changes.
 - Account for staff check frequency, incomplete checks, duplicated plates in one check, jurisdictions, daylight saving
   time (America/Edmonton), and observation coverage.
 - Never use operational statuses or AI-generated flags as independent ground-truth offender labels.
-- Start with an explainable rules baseline; use supervised classification only with independently verified labels, or
-  clearly frame clustering/anomaly detection as exploratory.
+- Start with an explainable rules baseline. Supervised classifiers may learn exploratory pseudo-labels, provided evaluation
+  is explicitly described as teacher agreement, not independently verified parking violation accuracy.
 - Evaluate with chronology-aware splits, leakage checks, and honest discussion of false positives and bias. Never invent
   prediction accuracy.
 - No model, rule, or GAI output may automatically order, justify, or trigger ticketing/towing. Require independent human
@@ -90,13 +56,13 @@ assessment-related changes.
 
 ## Python 3.13 and design patterns
 
-- Target **CPython 3.13** for the Python coursework, including tests and notebooks. Do not silently downgrade Python to
+- Target **CPython 3.13** for Python development, including tests and notebooks. Do not silently downgrade Python to
   resolve a package conflict; report and document compatibility issues.
 - Design for **low coupling and high cohesion**: single-purpose modules, explicit data contracts, and replaceable
   dependencies.
 - Apply the Repository/Adapter pattern for data access, dependency injection for the Google Sheets reader, Strategy for
   alternate scoring methods, and a clear sequence for data validation/features/model/evaluation. Keep the architecture
-  proportional to a DATA120 mini capstone.
+  proportional to the approved development scope.
 - Use `src/cleaning.py` to normalize approved, *already pseudonymized* check and sighting DataFrames before features/ML.
   Inspect issue counts and do not treat invalid/missing records as proven absences. Do not send raw plates into the
   cleaner. Add/update synthetic tests for cleaning behavior; do not claim Python 3.13 tests passed unless actually run.
@@ -125,10 +91,9 @@ assessment-related changes.
 - Keep the student's **read → accept** gate independent of TDD. Completing tests does not imply student acceptance,
   permission to use AI in coursework, or authorization to proceed.
 
-## Synthetic data and deadline constraints
+## Synthetic data and historical milestones
 
-- Respect the **December 8, 2026 presentation** and **December 11, 2026 submission**, with a **December 4 internal
-  analysis freeze**; use the [capstone milestone schedule](docs/planning/CAPSTONE_PLAN.md).
+- The [capstone milestone schedule](docs/planning/CAPSTONE_PLAN.md) and December 2026 deadlines are historical; do not silently revise coursework evidence. Plan post-course DEV sprints separately, honoring Sundays off.
 - Follow [SYNTHETIC_DATA_GUIDE.md](docs/planning/SYNTHETIC_DATA_GUIDE.md) and `src/synthetic_data.py` for reproducible
   synthetic scenarios; generate only invented `SYN_####` identifiers, with no more than 38 spots and usually one/two
   daily check events.
@@ -137,20 +102,22 @@ assessment-related changes.
 - Preserve TDD RED/GREEN/REFACTOR evidence for new features. Tests under `tests/test_synthetic_data.py` use fabricated
   observations only.
 
-## Guided sprint coaching
+## Post-course sprint workflow
 
-Use [Guided Sprint Sessions](docs/planning/GUIDED_SPRINT_SESSIONS.md), [ChatGPT Sprint Coach](docs/planning/CHATGPT_SPRINT_COACH.md)
-and [Sprint Progress](docs/planning/SPRINT_PROGRESS.md). For each live coaching session, verify progress against GitHub,
-explain one small action, wait for actual student results, follow TDD for code, document evidence, and honor the AI-use
-review gate. Do not infer completion from the calendar. Never schedule work on Sunday; prioritize presentation by Dec 8
-and final submission by Dec 11.
+1. Verify the current branch, commit, issue scope, clean AI acceptance gate and baseline tests.
+2. Obtain explicit owner approval of the sprint scope; use DEV-Sxx identifiers for new work, not historical assessment session IDs.
+3. Automate implementation and verification of approved tasks; record actual test and coverage evidence.
+4. Present the completed changes, limitations and AI contribution for reading and acceptance before committing/pushing.
+5. Prepare a signed commit and pull request with confirmed issue references; verify CI and obtain approval before merging. Never deploy production changes as part of a research sprint.
+
+The [Guided Sprint Sessions](docs/planning/GUIDED_SPRINT_SESSIONS.md), [ChatGPT Sprint Coach](docs/planning/CHATGPT_SPRINT_COACH.md) and [Sprint Progress](docs/planning/SPRINT_PROGRESS.md) preserve academic history; do not reinterpret them as current deadlines. No Sunday work unless explicitly rescheduled by the owner.
 
 ## Repository workflow
 
 - Keep changes confined to `python/` unless the student explicitly authorizes broader integration.
 - Do not modify or deploy `apps-script/` as part of routine DATA120 development.
 - Follow the mandatory sprint-level AI review and acceptance gate defined
-  in the Academic integrity section of this document.
+  in the Agent automation and owner acceptance section of this document.
   Consolidate routine AI assistance within the approved sprint.
   Before committing, pushing or submitting AI-assisted work, ensure
   all relevant AI contributions have been explicitly read and accepted
@@ -173,38 +140,36 @@ and final submission by Dec 11.
   docstrings.
 - Separate learning experiments from any production enforcement workflow.
 
-## Teaching and accessibility
+## Communication and accessibility
 
 The student prefers short, numbered, practical "dummies guide" steps, diagrams, minimal reading, and hands-on examples.
-Introduce one concept at a time; explain what each command does and show expected outputs. Make charts readable and
+Use concise progress updates, visual summaries and practical commands when human intervention is necessary. Automate repetitive steps when authorized. Make charts readable and
 describe the takeaway without pretending that plots establish guilt.
 
-## Priorities
+## Research priorities
 
-1. Confirm course/assignment AI permission.
-2. Map actual permitted Google Sheet field names **without exposing real records**.
-3. Design synthetic examples and a safe import boundary.
-4. Explore data and build explainable features.
-5. Compare justified model experiments to a transparent baseline.
-6. Document methods, limitations, sources, AI use, and student-driven conclusions.
+1. Preserve the academic milestone and establish the post-course workflow.
+2. Explore density-based clustering (DBSCAN first, HDBSCAN if justified) under [issue #16](https://github.com/alby1976/ParkingPatrol/issues/16), using synthetic data and the approved feature allowlist.
+3. Compare clustering noise and Isolation Forest signals; preserve disagreement and abstention rather than equating noise with violations. Fit preprocessing and teachers on historical training partitions only; define and test out-of-sample scoring before using clustering as a pseudo-label teacher.
+4. Compare combination rules and downstream classifiers against the preserved Isolation Forest-only baseline on common chronological test partitions. Report label coverage, class distribution, teacher agreement, stability, and limitations.
+5. Keep privacy, independent human verification, and no automated enforcement as non-negotiable requirements.
 
-See [README.md](README.md) and [CAPSTONE_PLAN.md](docs/planning/CAPSTONE_PLAN.md) for current project scope.
+New experiments require approved sprint scope. This priority list does not authorize immediate implementation or claim completed research.
 
 ## Instruction precedence
 
-Applicable University of Calgary course and assignment requirements take precedence over this file. This file is the
+Applicable University of Calgary requirements take precedence for academic work; they do not turn post-course development into an assessment. This file is the
 single canonical agent instruction document for `python/`.
 
 ## GitHub issue references
 
-For planned DATA120 work, find the existing issue in the [issue/session index](docs/planning/GITHUB_ISSUE_WORKFLOW.md)
+For historical DATA120 work, find the existing issue in the [issue/session index](docs/planning/GITHUB_ISSUE_WORKFLOW.md)
 before starting; search open and closed issues before creating another. Include the actual session ID(s), planned date
 (s), and `Refs #N` in partial/review-pending commits. Use `Closes #N` only when the whole issue's acceptance criteria,
 relevant checks and explicit student read/accept gate are satisfied. Closing keywords in commits close issues when the
 commit reaches the default branch (`main`); they do not enforce student review. Do not close a grouped issue after just
 one session. Use one reference per affected issue; never invent issue numbers or approval. Unplanned work should reuse a
-relevant issue or explain `N/A`. Preserve Sundays off and all DATA120 deadlines, privacy, TDD and course-permission
-requirements.
+relevant issue or explain `N/A`. Preserve Sundays off, privacy, TDD and applicable course-permission requirements. New DEV sprints follow approved scope rather than historical deadlines.
 
 Issue creation is planning, not implementation evidence. Keep sprint-level AI review entries separate from grouped issue
 completion. Use the workflow issue for workflow-only commits rather than closing future implementation issues.
